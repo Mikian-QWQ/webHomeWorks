@@ -29,7 +29,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON class_management.* TO 'class_app'@'local
 EXIT
 ```
 
-查询应显示编号 12、13 的两个班级。测试数据只导入一次，仅限本地空库。重启无需重新建表。使用图形工具时按上述顺序打开并执行各 SQL 文件，建库后先选中 `class_management`。
+查询应显示编号 12、13 的两个班级。测试脚本仅用于本地空库，请在同一连接里完整执行。用户、班级、成员三张表中只要有一张已有数据，脚本就会跳过全部测试记录。此时请先核对库名和已有数据，不要清空同学的库。重启无需重新建表。使用图形工具时按上述顺序打开并执行各 SQL 文件，建库后先选中 `class_management`。
 
 ### 3. 填入本机配置并运行
 
@@ -50,10 +50,12 @@ EXIT
 2. 按 F12，选择网络面板的 Fetch/XHR，再点“刷新数据”。两个请求都应返回 200，检查时间随之更新。
 3. [健康检查](http://localhost:8080/api/health) 返回 `{"status":"UP"}` 表示 Java 服务已响应。[测试班级](http://localhost:8080/api/demo/classes) 从数据库读取记录，只有这一步能验证班级查询。
 
-如果 8080 被占用，先停止之前启动的本项目实例。班级请求返回 404 时检查 local 配置，返回 503 时核对 MySQL 是否运行、端口、账号及建表顺序。修改配置后重新启动。
+如果 8080 被占用，先停止之前启动的本项目实例。启动日志出现 `'url' must start with "jdbc"` 时检查 DB_URL 是否填在当前运行配置里。班级请求返回 404 时检查 local 配置，返回 503 时核对 MySQL 是否运行、端口、账号及建表顺序。修改配置后重新启动。
+
+只有本地开发时启用 `local`。默认环境及 `prod`、`production` 环境提供简洁的首页，关闭测试班级接口。正式部署前仍需完成登录和逐班授权，禁止将开发库用于线上服务。
 
 ### 代码和测试
 
 后端包位于 `src/main/java/com/example/classmgmt/`，网页位于 `src/main/resources/static/`。公共请求方法见 `common/api.js`。参阅 [接口约定](docs/api.md) 和 [验证记录](docs/test.md)。
 
-在项目根目录执行 `.\mvnw.cmd clean verify` 或 `sh mvnw clean verify`。先停止正在使用目标 JAR 的进程。自动化测试使用独立的 H2 内存库，实际联调另用 MySQL。请勿提交本机密码、密钥或真实学生信息。
+在项目根目录执行 `.\mvnw.cmd clean verify` 或 `sh mvnw clean verify`。先停止正在使用目标 JAR 的进程。自动化测试使用独立的 H2 内存库，实际联调另用 MySQL。请勿提交本机密码、密钥或真实学生信息。把凭据保留在运行环境中，避免放入 src/main/resources。发布时务必先 clean，清除旧的构建产物。

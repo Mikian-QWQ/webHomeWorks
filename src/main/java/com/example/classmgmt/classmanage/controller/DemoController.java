@@ -9,7 +9,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-@Profile("local")
+@Profile("local & !prod & !production")
 @RestController
 public class DemoController {
     private final ClassMapper mapper;

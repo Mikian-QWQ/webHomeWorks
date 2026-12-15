@@ -4,6 +4,9 @@ server:
 spring:
   application:
     name: class-management
+  web:
+    resources:
+      static-locations: classpath:/public/,classpath:/static/
   datasource:
     url: ${DB_URL}
     username: ${DB_USER}
@@ -14,3 +17,11 @@ spring:
     init:
       encoding: UTF-8
       mode: never
+---
+spring:
+  config:
+    activate:
+      on-profile: "local & !prod & !production"
+  web:
+    resources:
+      static-locations: classpath:/static/

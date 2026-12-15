@@ -4,9 +4,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -21,6 +26,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("local")
 class ApplicationTests {
     @Autowired MockMvc mvc;
+    @Autowired JdbcTemplate jdbc;
+
+    @Test
+    void rootServesLocalDashboard() throws Exception {
+        mvc.perform(get("/")).andExpect(status().isOk()).andExpect(forwardedUrl("index.html"));
+        mvc.perform(get("/index.html")).andExpect(content().string(org.hamcrest.Matchers.containsString("/class/home.js")));
+    }
 
     @Test
     void backendRuns() throws Exception {
@@ -39,8 +51,52 @@ class ApplicationTests {
     }
 
     @Test
+    @Transactional
+    void sameIdInAnotherDatasetIsNotADemoClass() throws Exception {
+        jdbc.update("UPDATE class_info SET invite_code = 'OTHER' WHERE id = 12");
+        mvc.perform(get("/api/demo/classes")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.length()").value(1))
+            .andExpect(jsonPath("$.data[0].id").value(13));
+    }
+
+    @Test
+    @Transactional
+    void classesWithoutMembersHaveZeroCount() throws Exception {
+        jdbc.update("DELETE FROM class_member WHERE class_id = 13");
+        mvc.perform(get("/api/demo/classes")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data[1].memberCount").value(0));
+    }
+
+    @Test
+    @Transactional
+    void noMatchingDemoRecordsReturnsEmptyList() throws Exception {
+        jdbc.update("UPDATE class_info SET invite_code = CONCAT('OTHER', id)");
+        mvc.perform(get("/api/demo/classes")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data").isEmpty());
+    }
+
+    @Test
+    @Sql("file:database/local/01_demo.sql")
+    void rerunningSeedKeepsExistingData() {
+        assertEquals(4, jdbc.queryForObject("SELECT COUNT(*) FROM user_account", Integer.class));
+        assertEquals(2, jdbc.queryForObject("SELECT COUNT(*) FROM class_info", Integer.class));
+        assertEquals(3, jdbc.queryForObject("SELECT COUNT(*) FROM class_member", Integer.class));
+    }
+
+    @Test
+    @Transactional
+    void databaseRejectsInvalidMembershipsAndDuplicateInvites() {
+        for (Object[] values : new Object[][]{{12,1,"MEMBER"}, {12,3,"UNKNOWN"}, {99,3,"MEMBER"}, {12,99,"MEMBER"}}) {
+            assertThrows(DataIntegrityViolationException.class,
+                () -> jdbc.update("INSERT INTO class_member (class_id,user_id,member_role) VALUES (?,?,?)", values));
+        }
+        assertThrows(DataIntegrityViolationException.class,
+            () -> jdbc.update("UPDATE class_info SET invite_code = 'A7K29' WHERE id = 13"));
+    }
+
+    @Test
     void localAssetsAvailable() throws Exception {
-        for (String path : new String[]{"/index.html", "/common/api.js", "/class/home.js",
+        for (String path : new String[]{"/class/home.css", "/class/campus.svg", "/common/api.js", "/class/home.js",
                 "/webjars/jquery/3.7.1/jquery.min.js", "/webjars/bootstrap/5.3.3/css/bootstrap.min.css"}) {
             mvc.perform(get(path)).andExpect(status().isOk());
         }
