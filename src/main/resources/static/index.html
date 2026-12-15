@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>班级人员信息管理系统</title>
+  <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/class/home.css">
+  <script defer src="/webjars/jquery/3.7.1/jquery.min.js"></script>
+  <script defer src="/common/api.js"></script>
+  <script defer src="/class/home.js"></script>
+</head>
+<body>
+<header>
+  <nav class="wrap d-flex align-items-center" aria-label="主导航">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 36 36" width="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#216655"/><path d="M7 10Q13 10 17 13V27Q13 24 7 24M29 10Q23 10 19 13V27Q23 24 29 24" fill="#fff"/></svg>
+      班级人员信息管理系统
+    </a>
+    <a href="#classes">班级列表</a><a href="#system">运行状态</a>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <span>本地开发环境</span>
+    <h1>班级工作台</h1>
+    <p>查看测试班级，检查系统运行状态。</p>
+  </section>
+  <section id="classes" aria-labelledby="classes-title">
+    <div class="bar"><h2 id="classes-title">测试班级</h2>
+      <button id="reload" type="button" class="btn btn-sm">
+        <svg viewBox="0 0 24 24" width="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10a9 9 0 1 0-2 8M21 3v7h-7"/></svg>
+        <span>刷新数据</span>
+      </button>
+    </div>
+    <div id="message" role="alert" class="alert alert-warning" hidden></div>
+    <div id="list" aria-live="polite">正在加载班级…</div>
+  </section>
+  <section id="system" aria-labelledby="status-title">
+    <div class="bar"><h2 id="status-title">运行状态</h2><small id="time"></small></div>
+    <div class="status-box" aria-live="polite">
+      <div>后端服务 <small>Spring Boot</small><strong id="health">检测中</strong></div>
+      <div>数据库 <small>MySQL</small><strong id="database">检测中</strong></div>
+    </div>
+  </section>
+  <noscript>请启用 JavaScript 后重新加载页面。</noscript>
+</main>
+</body>
+</html>
