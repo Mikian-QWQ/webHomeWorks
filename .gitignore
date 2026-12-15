@@ -16,4 +16,6 @@ logs/
 *.pem
 *.key
 *.p12
+*.jks
+*.dpapi
 .DS_Store
