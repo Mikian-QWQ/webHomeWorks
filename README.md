@@ -3,7 +3,11 @@
 
 ## 班级人员信息管理系统
 
-当前版本用来验证四位同学的开发环境。能看到甲班和乙班，点击“刷新数据”能重新查询人数，就可以开始各自开发。登录、班级编辑、审批和公告将在后续模块接入。
+打开 [班级管理](http://localhost:8080/class/manage.html) 可建班、修改班名和简介、复制邀请码、查看与移除成员。首页保留环境检查。登录、审批和公告由对应模块接入，见 [接口说明](docs/api.md) 和 [部署说明](docs/deploy.md)。
+
+**从基础工程升级**　已有库请先用数据库管理账号在项目目录启动 MySQL 客户端。执行 `USE class_management;` 和 `SHOW COLUMNS FROM user_account LIKE 'student_no';`。仅当查询结果为空时，单独执行一行 `SOURCE database/03_student_no.sql`。本地测试库可接着执行 `SOURCE database/local/02_student_no.sql` 填写虚构学号。保留原有的班级和账号，无需重复创建数据库或导入 01_demo.sql。
+
+**本地演示**　首次进入会选择首个可用样例账号。右上角可以切换测试身份。甲班管理员可建班和编辑，甲班同学只能查看本班，待入班同学看到空列表。新建的班级会出现在“我的班级”。首页只展示两个固定样例。移除操作会真实写入本地数据库，演示时可在确认框选择取消。
 
 工程名为 `class-management`。使用 JDK 17、MySQL 8、Spring Boot 3.5.13、MyBatis Starter 3.0.5、Maven Wrapper 3.3.4 和 Maven 3.9.11。Bootstrap 5.3.3 与 jQuery 3.7.1 通过 WebJars 打包到本地，首次构建需要联网。
 
@@ -22,7 +26,9 @@ SOURCE database/00_database.sql
 USE class_management;
 SOURCE database/01_user.sql
 SOURCE database/02_class.sql
+SOURCE database/03_student_no.sql
 SOURCE database/local/01_demo.sql
+SOURCE database/local/02_student_no.sql
 SELECT id, name FROM class_info;
 CREATE USER 'class_app'@'localhost' IDENTIFIED BY '替换为自己的随机密码';
 GRANT SELECT, INSERT, UPDATE, DELETE ON class_management.* TO 'class_app'@'localhost';
@@ -41,6 +47,7 @@ EXIT
 | DB_USER | `class_app` |
 | DB_PASSWORD | 上一步自己设定的数据库密码 |
 | SPRING_PROFILES_ACTIVE | `local`，开启本地测试班级接口 |
+| CLASS_CREATOR_IDS | 可选。用英文逗号分隔允许建班的用户 ID。本地默认 `1,2`，其他环境默认无人可建班 |
 
 点击 Application.main 旁的绿色三角。也可在已经设置这些环境变量和 JAVA_HOME 的终端中执行 `.\mvnw.cmd spring-boot:run`。macOS 或 Linux 使用 `sh mvnw spring-boot:run`。`.env.example` 只列出变量格式，Spring Boot 不会自动加载该文件。
 
@@ -52,7 +59,7 @@ EXIT
 
 如果 8080 被占用，先停止之前启动的本项目实例。启动日志出现 `'url' must start with "jdbc"` 时检查 DB_URL 是否填在当前运行配置里。班级请求返回 404 时检查 local 配置，返回 503 时核对 MySQL 是否运行、端口、账号及建表顺序。修改配置后重新启动。
 
-只有本地开发时启用 `local`。默认环境及 `prod`、`production` 环境提供简洁的首页，关闭测试班级接口。正式部署前仍需完成登录和逐班授权，禁止将开发库用于线上服务。
+只有本机开发时启用 `local`，本机测试身份可以实际修改开发库。默认环境及 `prod`、`production` 环境关闭测试身份和示例班级接口。正式部署前仍需接入登录，禁止将开发库用于线上服务。
 
 ### 代码和测试
 

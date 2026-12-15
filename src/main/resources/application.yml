@@ -1,4 +1,11 @@
+classes:
+  creator-ids: ${CLASS_CREATOR_IDS:}
 server:
+  servlet:
+    session:
+      cookie:
+        same-site: lax
+        http-only: true
   address: 127.0.0.1
   port: 8080
 spring:
@@ -18,6 +25,8 @@ spring:
       encoding: UTF-8
       mode: never
 ---
+classes:
+  creator-ids: ${CLASS_CREATOR_IDS:1,2}
 spring:
   config:
     activate:
