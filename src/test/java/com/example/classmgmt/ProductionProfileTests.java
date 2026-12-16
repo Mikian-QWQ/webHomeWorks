@@ -19,6 +19,12 @@ class ProductionProfileTests {
     @Autowired MockMvc mvc;
 
     @Test
+    void productionDoesNotServeTheNoticePreview() throws Exception {
+        mvc.perform(get("/notice/index.html")).andExpect(status().isNotFound());
+        mvc.perform(get("/notice/demo.json")).andExpect(status().isNotFound());
+    }
+
+    @Test
     void productionOverridesLocalDemo() throws Exception {
         mvc.perform(get("/api/demo/classes")).andExpect(status().isNotFound());
         mvc.perform(get("/index.html")).andExpect(status().isOk())

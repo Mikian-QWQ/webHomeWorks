@@ -24,4 +24,4 @@ spring:
       on-profile: "local & !prod & !production"
   web:
     resources:
-      static-locations: classpath:/static/
+      static-locations: classpath:/static/,classpath:/local/static/

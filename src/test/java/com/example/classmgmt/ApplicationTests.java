@@ -35,6 +35,15 @@ class ApplicationTests {
     }
 
     @Test
+    void localNoticePreviewLoadsTwoExamplesForTheFirstClass() throws Exception {
+        mvc.perform(get("/notice/index.html")).andExpect(status().isOk());
+        mvc.perform(get("/notice/demo.json")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.length()").value(2))
+            .andExpect(jsonPath("$.data[0].classId").value(12))
+            .andExpect(jsonPath("$.data[1].classId").value(12));
+    }
+
+    @Test
     void backendRuns() throws Exception {
         mvc.perform(get("/api/health")).andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("UP"));
