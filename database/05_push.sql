@@ -17,11 +17,10 @@ CREATE TABLE IF NOT EXISTS push_log (
     next_attempt_at DATETIME NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_push_status_next (status, next_attempt_at),
+    INDEX idx_push_recipient (recipient_id, created_at),
+    INDEX idx_push_class (class_id, created_at),
     CONSTRAINT uq_push_dedupe UNIQUE (dedupe_key),
     CONSTRAINT fk_push_recipient FOREIGN KEY (recipient_id) REFERENCES user_account(id),
     CONSTRAINT chk_push_status CHECK (status IN ('PENDING', 'SENDING', 'RETRY', 'ACCEPTED', 'FAILED', 'UNKNOWN'))
 );
-
-CREATE INDEX idx_push_status_next ON push_log (status, next_attempt_at);
-CREATE INDEX idx_push_recipient ON push_log (recipient_id, created_at);
-CREATE INDEX idx_push_class ON push_log (class_id, created_at);

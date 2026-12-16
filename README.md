@@ -3,9 +3,9 @@
 
 ## 班级人员信息管理系统
 
-打开 [班级管理](http://localhost:8080/class/manage.html) 可建班、修改班名和简介、复制邀请码、查看与移除成员。首页保留环境检查。登录、审批和公告由对应模块接入，见 [接口说明](docs/api.md) 和 [部署说明](docs/deploy.md)。
+打开 [班级管理](http://localhost:8080/class/manage.html) 可建班、修改班名和简介、复制邀请码、查看与移除成员。首页保留环境检查。入班申请、管理员审核和消息记录分别位于 `/application/join.html`、`/application/audit.html` 和 `/message/messages.html`，说明见 [接口说明](docs/api.md)、[入班与消息模块](docs/application.md) 和 [部署说明](docs/deploy.md)。登录由徐浩航模块接入，公告由鲍建华模块接入。
 
-**从基础工程升级**　已有库请先用数据库管理账号在项目目录启动 MySQL 客户端。执行 `USE class_management;` 和 `SHOW COLUMNS FROM user_account LIKE 'student_no';`。仅当查询结果为空时，单独执行一行 `SOURCE database/03_student_no.sql`。本地测试库可接着执行 `SOURCE database/local/02_student_no.sql` 填写虚构学号。保留原有的班级和账号，无需重复创建数据库或导入 01_demo.sql。
+**从基础工程升级**　已有库请先用数据库管理账号在项目目录启动 MySQL 客户端。执行 `USE class_management;` 和 `SHOW COLUMNS FROM user_account LIKE 'student_no';`。仅当查询结果为空时，单独执行一行 `SOURCE database/03_student_no.sql`。再执行 `SOURCE database/04_application.sql` 和 `SOURCE database/05_push.sql` 建立入班申请与消息推送表（脚本可重复执行）。本地测试库可接着执行 `SOURCE database/local/02_student_no.sql` 填写虚构学号。保留原有的班级和账号，无需重复创建数据库或导入 01_demo.sql。
 
 **本地演示**　首次进入会选择首个可用样例账号。右上角可以切换测试身份。甲班管理员可建班和编辑，甲班同学只能查看本班，待入班同学看到空列表。新建的班级会出现在“我的班级”。首页只展示两个固定样例。移除操作会真实写入本地数据库，演示时可在确认框选择取消。
 
@@ -27,6 +27,8 @@ USE class_management;
 SOURCE database/01_user.sql
 SOURCE database/02_class.sql
 SOURCE database/03_student_no.sql
+SOURCE database/04_application.sql
+SOURCE database/05_push.sql
 SOURCE database/local/01_demo.sql
 SOURCE database/local/02_student_no.sql
 SELECT id, name FROM class_info;
@@ -48,6 +50,10 @@ EXIT
 | DB_PASSWORD | 上一步自己设定的数据库密码 |
 | SPRING_PROFILES_ACTIVE | `local`，开启本地测试班级接口 |
 | CLASS_CREATOR_IDS | 可选。用英文逗号分隔允许建班的用户 ID。本地默认 `1,2`，其他环境默认无人可建班 |
+| PUSH_CHANNEL | 可选。`SIMULATED`（默认，仅记录渠道受理，供课堂演示）或 `WECOM`（企业微信群机器人） |
+| PUSH_WECOM_WEBHOOK_URL | 使用 `WECOM` 时填写机器人地址，只放在本机或服务器环境变量中 |
+| PUSH_MAX_ATTEMPTS | 可选。明确失败后的最大尝试次数，默认 3 |
+| PUSH_ALLOWED_RECIPIENT_IDS | 可选。真实渠道的测试收件人用户 ID，英文逗号分隔；留空表示不限制 |
 
 点击 Application.main 旁的绿色三角。也可在已经设置这些环境变量和 JAVA_HOME 的终端中执行 `.\mvnw.cmd spring-boot:run`。macOS 或 Linux 使用 `sh mvnw spring-boot:run`。`.env.example` 只列出变量格式，Spring Boot 不会自动加载该文件。
 
@@ -61,8 +67,19 @@ EXIT
 
 只有本机开发时启用 `local`，本机测试身份可以实际修改开发库。默认环境及 `prod`、`production` 环境关闭测试身份和示例班级接口。正式部署前仍需接入登录，禁止将开发库用于线上服务。
 
+### 5. 入班申请、审核与消息推送（C 模块）
+
+本地演示使用四个样例身份：待入班同学（编号 3）提交申请，甲班管理员（编号 1）审核。默认渠道为 `SIMULATED`，审核结果会写入 `push_log` 并在“消息记录”页显示“渠道已受理”；它不会发送到真实手机。需要真实推送时，申请并配置企业微信机器人，把 `PUSH_CHANNEL` 设为 `WECOM`、`PUSH_WECOM_WEBHOOK_URL` 设为机器人地址，并建议用 `PUSH_ALLOWED_RECIPIENT_IDS` 限定测试收件人。真实渠道尚未在本机验证，交付前应补一次真实终端收件记录。
+
+演示顺序：
+
+1. 打开“入班申请”，使用待入班同学身份输入邀请码 `A7K29`，查询到“软件工程甲班”后提交，状态显示“待审核”；再次提交会收到 409 提示。
+2. 打开“入班审核”，切换为甲班管理员，先拒绝并填写原因，再让同学重新申请并通过。通过后班级管理页的成员名单增加一人。
+3. 打开“消息记录”，待入班同学可看到审核结果；管理员可切换查看本班推送任务的渠道、尝试次数和受理回执。
+4. 公告模块发布公告时，在公告保存事务内调用 `PushService.queueNotice(classId, noticeId, title, content)`，消息模块会按班级成员创建提醒任务，并在公告提交后发送。
+
 ### 代码和测试
 
-后端包位于 `src/main/java/com/example/classmgmt/`，网页位于 `src/main/resources/static/`。公共请求方法见 `common/api.js`。参阅 [接口约定](docs/api.md) 和 [验证记录](docs/test.md)。
+后端包位于 `src/main/java/com/example/classmgmt/`，网页位于 `src/main/resources/static/`。公共请求方法见 `common/api.js`。参阅 [接口约定](docs/api.md)、[入班与消息模块](docs/application.md) 和 [验证记录](docs/test.md)。
 
 在项目根目录执行 `.\mvnw.cmd clean verify` 或 `sh mvnw clean verify`。先停止正在使用目标 JAR 的进程。自动化测试使用独立的 H2 内存库，实际联调另用 MySQL。请勿提交本机密码、密钥或真实学生信息。把凭据保留在运行环境中，避免放入 src/main/resources。发布时务必先 clean，清除旧的构建产物。

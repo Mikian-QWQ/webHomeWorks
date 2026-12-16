@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="_csrf" content="">
+  <title>加入班级 · 班级人员信息管理系统</title>
+  <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/class/home.css">
+  <link rel="stylesheet" href="/application/app.css">
+  <script defer src="/webjars/jquery/3.7.1/jquery.min.js"></script>
+  <script defer src="/common/api.js"></script>
+  <script defer src="/common/session.js"></script>
+  <script defer src="/application/join.js"></script>
+</head>
+<body>
+<header><nav class="wrap d-flex align-items-center" aria-label="主导航">
+  <a class="brand" href="/">
+    <svg viewBox="0 0 36 36" width="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#216655"/><path d="M7 10Q13 10 17 13V27Q13 24 7 24M29 10Q23 10 19 13V27Q23 24 29 24" fill="#fff"/></svg>
+    班级人员信息管理系统
+  </a>
+  <a href="/application/audit.html">入班审核</a>
+  <a href="/message/messages.html">消息记录</a>
+  <label class="switch" hidden>测试身份 <select id="identity" class="form-select form-select-sm"></select></label>
+  <span id="account"></span>
+</nav></header>
+<main class="wrap">
+  <div class="heading"><h1>加入班级</h1><a class="btn btn-light" href="/">返回工作台</a></div>
+  <div id="notice" class="notice" role="status" hidden></div>
+  <div id="loginHint" class="panel" hidden>请先登录。本地演示可在上方选择测试身份。</div>
+  <div id="joinArea" hidden>
+    <section class="panel" aria-labelledby="join-title">
+      <h2 id="join-title">输入邀请码</h2>
+      <p class="muted">先查询班级名称，确认无误后再提交申请。</p>
+      <form id="previewForm" class="toolbar" style="margin-top:14px">
+        <label for="inviteCode">邀请码</label>
+        <input id="inviteCode" class="form-control" style="max-width:250px" maxlength="32" autocomplete="off" placeholder="例如 A7K29">
+        <button id="previewBtn" class="btn btn-success" type="submit">查询班级</button>
+      </form>
+      <div id="previewBox" class="mine-item" style="margin-top:16px" hidden>
+        <h3>将加入：<span id="previewName"></span></h3>
+        <div class="meta">确认班级无误后提交，工作人员审核通过即可查看班级内容。</div>
+        <button id="submitBtn" class="btn btn-success" type="button" style="margin-top:12px">提交入班申请</button>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="mine-title">
+      <div class="heading" style="margin:0 0 12px">
+        <h2 id="mine-title">我的申请</h2>
+        <button id="reloadMine" class="btn btn-sm btn-light" type="button">刷新</button>
+      </div>
+      <div id="mineList"><div class="empty">正在加载…</div></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

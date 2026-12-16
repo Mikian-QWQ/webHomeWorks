@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="_csrf" content="">
+  <title>消息记录 · 班级人员信息管理系统</title>
+  <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/class/home.css">
+  <link rel="stylesheet" href="/application/app.css">
+  <script defer src="/webjars/jquery/3.7.1/jquery.min.js"></script>
+  <script defer src="/common/api.js"></script>
+  <script defer src="/common/session.js"></script>
+  <script defer src="/message/messages.js"></script>
+</head>
+<body>
+<header><nav class="wrap d-flex align-items-center" aria-label="主导航">
+  <a class="brand" href="/">
+    <svg viewBox="0 0 36 36" width="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#216655"/><path d="M7 10Q13 10 17 13V27Q13 24 7 24M29 10Q23 10 19 13V27Q23 24 29 24" fill="#fff"/></svg>
+    班级人员信息管理系统
+  </a>
+  <a href="/application/join.html">加入班级</a>
+  <a href="/application/audit.html">入班审核</a>
+  <label class="switch" hidden>测试身份 <select id="identity" class="form-select form-select-sm"></select></label>
+  <span id="account"></span>
+</nav></header>
+<main class="wrap">
+  <div class="heading"><h1>消息记录</h1><a class="btn btn-light" href="/">返回工作台</a></div>
+  <div id="notice" class="notice" role="status" hidden></div>
+  <div id="loginHint" class="panel" hidden>请先登录。本地演示可在上方选择测试身份。</div>
+  <div id="content" hidden>
+    <section class="panel" aria-labelledby="mine-title">
+      <div class="heading" style="margin:0 0 10px">
+        <h2 id="mine-title">我的消息</h2>
+        <button id="reloadMine" class="btn btn-sm btn-light" type="button">刷新</button>
+      </div>
+      <p class="muted">模拟渠道只记录“渠道已受理”，不会发送到真实手机；接入真实渠道后这里显示渠道回执与错误信息。</p>
+      <div id="mineList" style="margin-top:12px"><div class="empty">正在加载…</div></div>
+    </section>
+    <section class="panel" id="classPanel" hidden aria-labelledby="class-title">
+      <div class="heading" style="margin:0 0 10px">
+        <h2 id="class-title">班级推送记录</h2>
+        <div class="toolbar">
+          <label for="classSelect">班级</label>
+          <select id="classSelect" class="form-select form-select-sm" style="max-width:220px"></select>
+          <button id="reloadClass" class="btn btn-sm btn-light" type="button">刷新</button>
+        </div>
+      </div>
+      <p class="muted">管理员可以查看本班审核结果和公告提醒的推送任务、尝试次数、受理回执与错误信息。</p>
+      <div id="classMeta" class="muted" style="margin:10px 0 6px"></div>
+      <div class="scroll">
+        <table class="table align-middle">
+          <thead><tr><th>收件人</th><th>标题</th><th>渠道</th><th>状态</th><th>尝试</th><th>时间</th><th>回执/错误</th></tr></thead>
+          <tbody id="classMessages"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>
