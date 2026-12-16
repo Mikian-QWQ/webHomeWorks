@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="_csrf" content="">
+  <title>班级管理 · 班级人员信息管理系统</title>
+  <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="manage.css">
+  <script defer src="/webjars/jquery/3.7.1/jquery.min.js"></script>
+  <script defer src="/common/api.js"></script>
+  <script defer src="manage.js"></script>
+</head>
+<body>
+<header><nav class="wrap d-flex align-items-center" aria-label="主导航">
+  <a class="brand" href="/">
+    <svg viewBox="0 0 36 36" width="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#216655"/><path d="M7 10Q13 10 17 13V27Q13 24 7 24M29 10Q23 10 19 13V27Q23 24 29 24" fill="#fff"/></svg>
+    班级人员信息管理系统
+  </a>
+  <a href="/">返回工作台</a>
+  <label id="switch" hidden>测试身份 <select id="identity" class="form-select form-select-sm"></select></label>
+  <span id="account"></span>
+</nav></header>
+<main class="wrap">
+  <div class="heading"><h1>我的班级</h1>
+    <button type="button" id="create" class="btn btn-success" hidden>＋ 创建班级</button>
+  </div>
+  <div id="notice" role="status" hidden></div>
+  <p id="empty">正在加载班级…</p>
+  <div id="workspace" hidden>
+    <aside><h2>班级列表</h2><div id="choices"></div></aside>
+    <div class="detail">
+      <section id="overview" aria-label="班级信息">
+        <div id="role"></div>
+        <h2 id="name"></h2>
+        <p id="description"></p>
+        <div id="admin" hidden>
+          <span>邀请码</span> <code id="code"></code>
+          <button type="button" id="copy">复制</button>
+          <button type="button" id="edit">编辑班级</button>
+        </div>
+      </section>
+      <section id="roster">
+        <div class="bar"><h2>班级成员 <span id="count"></span></h2>
+          <button type="button" id="reload" class="btn btn-sm">刷新名单</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead><tr><th>姓名</th><th>学号</th><th>身份</th><th id="actions">操作</th></tr></thead>
+            <tbody id="members"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<dialog id="editor" aria-labelledby="title">
+  <form id="form">
+    <h2 id="title"></h2>
+    <label>班级名称<input id="className" class="form-control" required maxlength="80" placeholder="请输入班级名称" autofocus></label>
+    <label>班级简介<textarea id="summary" class="form-control" rows="4" maxlength="255" placeholder="选填，最多 255 字"></textarea></label>
+    <p role="alert"></p>
+    <footer><button class="btn btn-light cancel" type="button">取消</button><button class="btn btn-success" type="submit">保存</button></footer>
+  </form>
+</dialog>
+<dialog id="confirm" aria-labelledby="remove-title">
+  <h2 id="remove-title">确认移除成员？</h2>
+  <div id="question"></div><p role="alert"></p>
+  <footer><button class="btn btn-light cancel" type="button" autofocus>取消</button><button class="btn btn-danger" type="button" id="remove">确认移除</button></footer>
+</dialog>
+</body></html>

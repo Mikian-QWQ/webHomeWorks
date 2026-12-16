@@ -1,0 +1,36 @@
+classes:
+  creator-ids: ${CLASS_CREATOR_IDS:}
+server:
+  servlet:
+    session:
+      cookie:
+        same-site: lax
+        http-only: true
+  address: 127.0.0.1
+  port: 8080
+spring:
+  application:
+    name: class-management
+  web:
+    resources:
+      static-locations: classpath:/public/,classpath:/static/
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      connection-timeout: 4000
+  sql:
+    init:
+      encoding: UTF-8
+      mode: never
+---
+classes:
+  creator-ids: ${CLASS_CREATOR_IDS:1,2}
+spring:
+  config:
+    activate:
+      on-profile: "local & !prod & !production"
+  web:
+    resources:
+      static-locations: classpath:/static/
