@@ -29,9 +29,12 @@ class ApplicationTests {
     @Autowired JdbcTemplate jdbc;
 
     @Test
-    void rootServesLocalDashboard() throws Exception {
+    void rootServesClassWorkspace() throws Exception {
         mvc.perform(get("/")).andExpect(status().isOk()).andExpect(forwardedUrl("index.html"));
         mvc.perform(get("/index.html")).andExpect(content().string(org.hamcrest.Matchers.containsString("/class/home.js")));
+        mvc.perform(get("/class/home.js")).andExpect(status().isOk())
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("/api/classes/context")))
+            .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("/api/demo/classes"))));
     }
 
     @Test

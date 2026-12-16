@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="_csrf" content="">
+  <meta name="_csrf_header" content="X-CSRF-TOKEN">
+  <title>我的账号 · 班级工作台</title>
+  <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+  <script defer src="/webjars/jquery/3.7.1/jquery.min.js"></script>
+  <script defer src="/common/api.js"></script>
+  <script defer src="/user/account.js"></script>
+  <style>
+    body {background:#eff5f1;color:#143e34;min-height:100vh;display:grid;place-items:center;padding:1rem}
+    main {width:min(100%,26rem);background:white;border-radius:1.25rem;box-shadow:0 16px 60px #18433412;padding:clamp(1.4rem,5vw,2.5rem)}
+    a {color:#216655;text-decoration:none}
+    h1 {font-size:1.65rem;font-weight:700;margin:2rem 0 1.5rem}
+    h1,#detail {overflow-wrap:anywhere}
+    label {display:block;margin:1rem 0 .4rem}
+    .form-control,.btn {padding:.7rem 1rem}
+    .btn-success {background:#216655;border-color:#216655}
+    .form-control:focus {border-color:#216655;box-shadow:0 0 0 .2rem #21665520}
+  </style>
+</head>
+<body>
+<main>
+  <a href="/">← 班级工作台</a>
+  <h1 id="title">我的账号</h1>
+  <p id="message" role="status">正在读取登录状态…</p>
+  <form hidden method="post">
+    <div id="nameBox" hidden>
+      <label for="name">显示名称</label>
+      <input class="form-control" id="name" name="displayName" autocomplete="nickname" maxlength="50">
+    </div>
+    <label for="account">账号</label>
+    <input class="form-control" id="account" name="account" autocomplete="username" required pattern="[A-Za-z0-9_]{3,32}" placeholder="3–32 位字母、数字或下划线">
+    <label for="password">密码</label>
+    <input class="form-control" type="password" id="password" name="password" autocomplete="current-password" required minlength="8" maxlength="72" placeholder="至少 8 位">
+    <button id="submit" class="btn btn-success w-100 mt-4"></button>
+    <a class="d-block text-center mt-3" id="switchMode" href="#register"></a>
+  </form>
+  <section hidden>
+    <p class="text-secondary" id="detail"></p>
+    <a class="btn btn-success w-100 my-3" href="/">进入工作台</a>
+    <button class="btn btn-outline-secondary w-100" id="logout">退出登录</button>
+  </section>
+</main>
+</body>
+</html>

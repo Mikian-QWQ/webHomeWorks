@@ -12,7 +12,7 @@
 
 ## 2. 数据表
 
-执行顺序：`00_database.sql` → `01_user.sql` → `02_class.sql` → `03_student_no.sql` → `04_application.sql` → `05_push.sql`，最后按需导入 `database/local/` 的测试数据。
+执行顺序：`00_database.sql` → `01_user.sql` → `02_class.sql` → `07_user_auth.sql` → `03_student_no.sql` → `04_application.sql` → `05_push.sql`，最后按需导入 `database/local/` 的测试数据。
 
 ### class_application
 
@@ -68,17 +68,17 @@ pushService.queueNotice(classId, noticeId, title, content);
 
 ## 5. 本地演示步骤
 
-1. 按 README 执行新增的 `04_application.sql`、`05_push.sql`，启动应用并选择 `local`。
-2. 首页进入“入班申请”，使用“待入班同学”身份，输入 `A7K29`，确认班名为“软件工程甲班”后提交。
-3. 首页进入“入班审核”，切换为“甲班管理员”，先拒绝并填写原因；再让待入班同学重新申请并通过。
-4. 通过后查看班级管理页成员名单，甲班应从 2 人变为 3 人；查看“消息记录”，申请人的审核结果应由模拟渠道受理。
-5. 管理员在“消息记录”中查看本班推送记录，可见收件人、标题、渠道、状态、尝试次数和回执。
+1. 按 README 执行 `00`、`01`、`02`、`07`、`03`、`04`、`05` 建表，启动应用并选择 `local`。
+2. 在首页注册管理员和普通同学两个账号；查看管理员用户编号，写入 `CLASS_CREATOR_IDS` 后重启并登录。
+3. 管理员在“我的班级”创建班级并复制邀请码。普通同学进入“入班申请”，输入邀请码，确认班名后提交；再次提交应提示已有待审申请。
+4. 管理员进入“入班审核”，先拒绝并填写原因；同学重新申请后通过。通过后“我的班级”的成员名单增加一人。
+5. 同学在“消息记录”看到审核结果；管理员可切换查看本班推送任务的渠道、尝试次数和受理回执。默认 `SIMULATED` 渠道只记录受理，不会真实送达。
 
 自动化测试覆盖：无效邀请码、未登录、重复申请、已是成员、跨班管理员无权审核、缺 CSRF、通过后加人、幂等重复审核、拒绝原因必填与重新申请、成员写入失败时整单回滚、公告提醒按成员去重、明确失败重试上限、结果未知不自动重发、静态页面可访问。
 
 ## 6. 与其他模块的约定
 
-- 依赖 A 的 `ClassService`：`findByInviteCode`、`addMember`、`isAdmin`、`isMember`、`memberIds`。本分支为联调合入了 `feature-class-management`，等该分支合入 main 后，本模块的 PR 只应显示 C 模块文件。
+- 依赖 A 的 `ClassService`：`findByInviteCode`、`addMember`、`isAdmin`、`isMember`、`memberIds`。本模块已与 A 的班级管理、B 的登录模块合并，共用会话与 CSRF。
 - 与 D 共用 `PushService`：公告模块无需直接操作 `push_log`，只调用 `queueNotice`。
-- B 登录后写入 `session.userId` 即可复用本模块页面；若 B 调整 CSRF 或会话格式，按 A 的接口说明同步调整 `ClassSession` 和 `/common/session.js`。
-- 当前 `local` 演示身份由 A 的 `ClassSession` 提供，正式环境不启用。
+- B 登录后把用户编号写入 `session.userId`，本模块直接复用；登录、退出后页面重新读取 `/api/classes/context` 即可。若 B 调整 CSRF 或会话格式，按 A 的接口说明同步调整 `ClassSession` 和 `/common/session.js`。
+- 当前 `local` 的样例身份由 A 的 `ClassSession` 提供，需同时设置 `CLASSES_DEMO_IDENTITIES=true` 才启用，正式环境不启用。

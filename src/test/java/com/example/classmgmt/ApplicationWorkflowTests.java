@@ -30,7 +30,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     "classes.creator-ids=1,2",
     "spring.sql.init.mode=always",
     "spring.sql.init.schema-locations=file:database/01_user.sql,file:database/02_class.sql,"
-        + "file:database/03_student_no.sql,file:database/04_application.sql,file:database/05_push.sql",
+        + "file:database/03_student_no.sql,file:database/04_application.sql,file:database/05_push.sql,"
+        + "file:database/07_user_auth.sql",
     "spring.sql.init.data-locations=file:database/local/01_demo.sql,file:database/local/02_student_no.sql",
     "push.channel=SIMULATED",
     "push.retry-initial-delay-ms=3600000",
@@ -313,5 +314,36 @@ class ApplicationWorkflowTests {
             .andExpect(status().isOk())
             .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
                 .string(org.hamcrest.Matchers.containsString("/application/join.html")));
+    }
+
+    @Test
+    void registeredAccountCanApplyThroughRealLoginSession() throws Exception {
+        MockHttpSession guest = new MockHttpSession();
+        mvc.perform(get("/api/auth/csrf").session(guest)).andExpect(status().isOk());
+        String token = (String) guest.getAttribute("class.csrf");
+        String password = "ApplyPass123";
+        mvc.perform(post("/api/auth/register").session(guest).header("X-CSRF-TOKEN", token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"account\":\"applyuser\",\"displayName\":\"新同学\",\"password\":\"" + password + "\"}"))
+            .andExpect(status().isCreated());
+        MvcResult login = mvc.perform(post("/api/auth/login").session(guest).header("X-CSRF-TOKEN", token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"account\":\"applyuser\",\"password\":\"" + password + "\"}"))
+            .andExpect(status().isOk()).andReturn();
+        MockHttpSession session = (MockHttpSession) login.getRequest().getSession(false);
+        MvcResult context = mvc.perform(get("/api/classes/context").session(session))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.user.displayName").value("新同学"))
+            .andReturn();
+        String csrf = json.readTree(context.getResponse().getContentAsString(StandardCharsets.UTF_8))
+            .at("/data/csrf").asText();
+        mvc.perform(post("/api/applications").session(session).header("X-CSRF-TOKEN", csrf)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"inviteCode\":\"A7K29\"}"))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.classId").value(12))
+            .andExpect(jsonPath("$.data.status").value("PENDING"));
+        mvc.perform(get("/api/applications/mine").session(session))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.length()").value(1));
     }
 }

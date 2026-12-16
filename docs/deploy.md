@@ -1,6 +1,6 @@
 # 队长部署清单
 
-以下为 Linux、systemd、Nginx 和 MySQL 8 的部署模板。当前只验证了 Windows 本机运行。服务器、域名和 HTTPS 证书需由项目组实际提供。正式登录尚待接入，部署前端和接口不代表已完成登录联调。
+以下为 Linux、systemd、Nginx 和 MySQL 8 的部署模板。当前只验证了 Windows 本机运行。服务器、域名和 HTTPS 证书需由项目组实际提供。登录、班级管理、入班审核与消息推送已接入，公告模块上线前仍需联调。
 
 ## 生成发布包
 
@@ -11,7 +11,7 @@
 ## 准备服务
 
 - 建立无登录权限的 classapp 系统用户，给它读取 JAR 和目录的权限。核对 `/usr/bin/java -version` 为 17。
-- 准备独立数据库。首次运行按 00、选库、01、02、03、04、05 顺序初始化；已有数据库先备份，只执行缺少的迁移。不要执行 database/local 里的脚本。应用数据库用户只需目标库的 SELECT、INSERT、UPDATE、DELETE。
+- 准备独立数据库。首次运行按 00、选库、01、02、07、03、04、05 顺序初始化；已有数据库先备份，只执行缺少的迁移。不要执行 database/local 里的脚本。应用数据库用户只需目标库的 SELECT、INSERT、UPDATE、DELETE。
 - 建立仅 root 可读的 `/etc/class-management.env`，每行设置一个变量。将以下示例中的地址、用户名和密码替换为服务器实际值。CLASS_CREATOR_IDS 填授权建班的用户编号，默认留空。禁止在服务器启用 local。
 
 ```ini

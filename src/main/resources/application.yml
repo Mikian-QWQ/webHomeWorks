@@ -22,7 +22,7 @@ spring:
     name: class-management
   web:
     resources:
-      static-locations: classpath:/public/,classpath:/static/
+      static-locations: classpath:/static/,classpath:/public/
   datasource:
     url: ${DB_URL}
     username: ${DB_USER}
@@ -33,13 +33,3 @@ spring:
     init:
       encoding: UTF-8
       mode: never
----
-classes:
-  creator-ids: ${CLASS_CREATOR_IDS:1,2}
-spring:
-  config:
-    activate:
-      on-profile: "local & !prod & !production"
-  web:
-    resources:
-      static-locations: classpath:/static/
