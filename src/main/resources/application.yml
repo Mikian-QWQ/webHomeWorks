@@ -1,4 +1,11 @@
+classes:
+  creator-ids: ${CLASS_CREATOR_IDS:}
 server:
+  servlet:
+    session:
+      cookie:
+        same-site: lax
+        http-only: true
   address: 127.0.0.1
   port: 8080
 spring:
@@ -6,7 +13,7 @@ spring:
     name: class-management
   web:
     resources:
-      static-locations: classpath:/public/,classpath:/static/
+      static-locations: classpath:/static/,classpath:/public/
   datasource:
     url: ${DB_URL}
     username: ${DB_USER}
@@ -17,11 +24,3 @@ spring:
     init:
       encoding: UTF-8
       mode: never
----
-spring:
-  config:
-    activate:
-      on-profile: "local & !prod & !production"
-  web:
-    resources:
-      static-locations: classpath:/static/
