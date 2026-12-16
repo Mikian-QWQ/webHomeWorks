@@ -34,6 +34,12 @@ public class ClassService {
         return mapper.mine(userId);
     }
 
+    public Classroom detail(long classId, long actor) {
+        Classroom result = mapper.detail(classId, actor);
+        if (result == null) throw forbidden();
+        return result;
+    }
+
     public Optional<Preview> findByInviteCode(String code) {
         if (code == null || code.isBlank()) return Optional.empty();
         return Optional.ofNullable(mapper.preview(code.strip().toUpperCase(Locale.ROOT)));
@@ -76,7 +82,7 @@ public class ClassService {
     }
 
     @Transactional
-    public void edit(long classId, long actor, Settings settings) {
+    public void edit(long classId, long actor, SettingsPatch settings) {
         requireAdminForUpdate(classId, actor);
         mapper.update(classId, settings);
     }

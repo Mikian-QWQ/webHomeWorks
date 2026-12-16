@@ -4,6 +4,7 @@ import com.example.classmgmt.classmanage.entity.ClassModels.*;
 import com.example.classmgmt.classmanage.service.ClassService;
 import com.example.classmgmt.classmanage.service.ClassSession;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.CacheControl;
@@ -36,6 +37,11 @@ public class ClassController {
         return Map.of("data", classes.mine(session.currentUserId()));
     }
 
+    @GetMapping("/{id}")
+    public Map<String, Classroom> detail(@PathVariable @Positive long id) {
+        return Map.of("data", classes.detail(id, session.currentUserId()));
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Classroom> create(@Valid @RequestBody Settings settings,
@@ -46,7 +52,7 @@ public class ClassController {
     }
 
     @PatchMapping("/{id}")
-    public Map<String, Boolean> edit(@PathVariable long id, @Valid @RequestBody Settings settings,
+    public Map<String, Boolean> edit(@PathVariable @Positive long id, @Valid @RequestBody SettingsPatch settings,
             @RequestHeader(value = "X-CSRF-TOKEN", required = false) String token) {
         long actor = session.currentUserId();
         session.checkToken(token);
@@ -55,12 +61,12 @@ public class ClassController {
     }
 
     @GetMapping("/{id}/members")
-    public Map<String, List<Member>> members(@PathVariable long id) {
+    public Map<String, List<Member>> members(@PathVariable @Positive long id) {
         return Map.of("data", classes.members(id, session.currentUserId()));
     }
 
     @DeleteMapping("/{id}/members/{userId}")
-    public Map<String, Boolean> remove(@PathVariable long id, @PathVariable long userId,
+    public Map<String, Boolean> remove(@PathVariable @Positive long id, @PathVariable @Positive long userId,
             @RequestHeader(value = "X-CSRF-TOKEN", required = false) String token) {
         long actor = session.currentUserId();
         session.checkToken(token);

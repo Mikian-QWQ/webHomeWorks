@@ -7,6 +7,34 @@ let unread = false;
 let selected = null;
 let busy = false;
 
+function clearBoard() {
+    selected = null;
+    dialog.close();
+    $('#workspace,#profile,#logout,#welcome,#detail,#failure').prop('hidden', true);
+    $('#items,#classroom,#viewer,#replies,#content,#heading,#author,#published,#count,#total,#who,#destination').empty();
+    $('#publish,#respond').each(function () { this.reset(); });
+    $('meta[name="_csrf"]').attr('content', '');
+}
+
+function showFailure(error) {
+    clearBoard();
+    if (error.status === 401) {
+        $('#who').text('登录已过期');
+        $('#welcome').prop('hidden', false);
+        return;
+    }
+    $('#who').text('暂时无法读取班级或公告');
+    $('#reason').text(error.responseJSON?.message || (error.status === 404
+        ? '当前服务缺少接口，请确认启动的是最新版本。' : '请检查服务连接后重试。'));
+    $('#failure').prop('hidden', false);
+}
+
+function updateAddress() {
+    const query = new URLSearchParams({classId: classroom()});
+    if (selected) query.set('noticeId', selected);
+    history.replaceState(null, '', '?' + query);
+}
+
 // Serialize UI actions so a slow response cannot overwrite another class's data.
 async function run(action) {
     if (busy) return;
@@ -16,11 +44,11 @@ async function run(action) {
     try {
         await action();
     } catch (error) {
-        const message = error.responseJSON?.message || '请求失败，请检查连接后重试。';
-        $(dialog.open ? '#publishError' : '#feedback').text(message);
         if (error.status === 401 || error.status === 403) {
-            $('#detail').prop('hidden', true);
-            $('#items').empty();
+            showFailure(error);
+        } else {
+            const message = error.responseJSON?.message || '请求失败，请检查连接后重试。';
+            $(dialog.open ? '#publishError' : '#feedback').text(message);
         }
     } finally {
         busy = false;
@@ -29,8 +57,8 @@ async function run(action) {
 }
 
 async function load() {
+    clearBoard();
     $('#loading').prop('hidden', false);
-    $('#failure,#workspace').prop('hidden', true);
     try {
         const {data: context} = await api('/api/classes/context');
         $('meta[name="_csrf"]').attr('content', context.csrf);
@@ -40,26 +68,45 @@ async function load() {
         viewer.val(context.user?.id ?? '');
         $('#who').text(context.user ? '当前用户 · ' + context.user.displayName :
             (context.samples.length ? '请先选择本地测试身份' : '请先登录后查看公告'));
+        if (!context.user && !context.samples.length) {
+            $('#welcome').prop('hidden', false);
+            return;
+        }
+        $('#profile,#logout').prop('hidden', !context.user || context.samples.length > 0);
         const classes = context.user ? (await api('/api/classes')).data : [];
         const select = $('#classroom').empty().prop('hidden', !classes.length);
         for (const item of classes) {
             $('<option>').val(item.id).text(item.name).attr('data-role', item.role).appendTo(select);
         }
-        $('.board').prop('hidden', !classes.length);
+        $('.board,#refresh').prop('hidden', !classes.length);
         $('#workspace').prop('hidden', false);
         $('#compose').prop('hidden', true);
-        if (classes.length) await changeClass();
-        else if (context.user) $('#feedback').text('你还没有加入班级。');
+        if (!classes.length) {
+            if (context.user) $('#feedback').text('你还没有加入班级。请返回“我的班级”确认成员资格。');
+            return;
+        }
+        const query = new URLSearchParams(location.search);
+        const target = query.get('classId');
+        if (target && !classes.some(item => String(item.id) === target)) {
+            select.prepend(new Option('请选择你的班级', '')).val('');
+            $('.board,#refresh').prop('hidden', true);
+            $('#feedback').text('目标班级不可用，请重新选择班级。');
+            return;
+        }
+        if (target) select.val(target);
+        await changeClass();
+        const id = Number(query.get('noticeId'));
+        if (target && Number.isSafeInteger(id) && id > 0) await openNotice(id);
     } catch (error) {
-        $('#workspace').prop('hidden', true);
-        $('#failure').prop('hidden', false);
-        $('#who').text(error.responseJSON?.message || '暂时无法读取班级或公告');
+        showFailure(error);
     } finally {
         $('#loading').prop('hidden', true);
     }
 }
 
 function changeClass() {
+    $('#classroom option[value=""]').remove();
+    $('.board,#refresh').prop('hidden', false);
     $('#compose').prop('hidden', $('#classroom option:selected').attr('data-role') !== 'ADMIN');
     $('#publish')[0].reset();
     return filter(false);
@@ -69,6 +116,7 @@ function filter(onlyUnread) {
     page = 1;
     unread = onlyUnread;
     selected = null;
+    updateAddress();
     $('#detail').prop('hidden', true);
     $('#empty').prop('hidden', false).text('选择一条公告查看详情');
     $('#items').empty();
@@ -112,8 +160,13 @@ function appendReply(reply) {
 async function openNotice(id) {
     const path = base + '/' + id;
     const {data:notice} = await api(path);
+    if (notice.classId !== classroom()) {
+        $('#feedback').text('公告不属于当前班级，请从列表重新选择。');
+        return;
+    }
     const {data:replies} = await api(path + '/replies');
     selected = id;
+    updateAddress();
     $('#empty').prop('hidden', true);
     $('#detail').prop('hidden', false);
     $('#heading').text(notice.title).trigger('focus');
@@ -129,10 +182,21 @@ async function openNotice(id) {
 }
 
 $('#retry').on('click', () => run(load));
+$('#refresh').on('click', () => run(load));
+$('#logout').on('click', () => run(async () => {
+    await api('/api/auth/logout', {method:'POST'});
+    clearBoard();
+    location.replace('/');
+}));
+window.addEventListener('pageshow', event => {
+    if (event.persisted) location.reload();
+});
+dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
 $('#viewer').on('change', function () {
     if (!this.value) return run(load);
     run(async () => {
         await api('/api/demo/identity/' + this.value, {method:'POST'});
+        history.replaceState(null, '', location.pathname);
         await load();
     });
 });

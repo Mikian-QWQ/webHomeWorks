@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpSession;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.core.env.Environment;
+import com.example.classmgmt.user.CurrentUser;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
@@ -22,19 +23,20 @@ public class ClassSession {
     private final ManagementMapper mapper;
 
     public ClassSession(Environment environment, HttpSession session, ManagementMapper mapper) {
-        this.local = environment.matchesProfiles("local & !prod & !production");
+        this.local = environment.matchesProfiles("local & !prod & !production")
+                && environment.getProperty("classes.demo-identities", Boolean.class, false);
         this.session = session;
         this.mapper = mapper;
     }
 
     public List<Identity> samples() {
-        if (!local || session.getAttribute("userId") != null) return List.of();
+        if (!local || session.getAttribute(CurrentUser.KEY) != null) return List.of();
         return SAMPLES.stream().filter(i -> i.equals(mapper.identity(i.id()))).toList();
     }
 
     public Identity current() {
-        // B writes the authenticated user's Long id to the server-side session.
-        if (session.getAttribute("userId") instanceof Long id) return mapper.identity(id);
+        Object authenticated = session.getAttribute(CurrentUser.KEY);
+        if (authenticated != null) return authenticated instanceof Long id ? mapper.identity(id) : null;
         if (local && session.getAttribute(DEMO_ID) instanceof Long id) {
             Identity user = mapper.identity(id);
             if (user != null && SAMPLES.contains(user)) return user;
@@ -44,7 +46,10 @@ public class ClassSession {
 
     public Long currentUserId() {
         Identity user = current();
-        if (user == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "请先登录或选择本地测试身份。");
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
+                local ? "请先登录或选择本地测试身份。" : "请先登录。");
+        }
         return user.id();
     }
 

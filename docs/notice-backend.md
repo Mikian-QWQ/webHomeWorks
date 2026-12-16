@@ -2,11 +2,11 @@
 
 ## 手动演示
 
-1. 启动 MySQL。已初始化的库检查 user_account.student_no 和 notice 表。缺少学号列时执行一次 database/03_student_no.sql，缺少公告表时执行 database/06_notice.sql。保留原有班级和成员。全组建库顺序按编号，单独联调本模块只依赖 01、02、03 和本地样例 database/local/01_demo.sql。
-2. IDEA 运行已有的 application 配置，启用 local。打开 http://127.0.0.1:8080/notice/index.html 。两个窗口分别用普通模式和无痕模式，避免共用会话。
-3. 普通窗口选甲班管理员，发布一条新公告。无痕窗口选甲班同学，刷新列表，记录未读数。点开新公告，未读减一，再点一次数量保持不变。
-4. 打开 F12 → 网络 → Fetch/XHR，回复“收到”。查看 POST 请求的 201 响应。管理员刷新后打开同一条公告，应看到回复。无痕窗口切到乙班管理员，甲班公告应不可见。
-5. 当前身份由组长的本地样例会话提供。登录模块接入后从服务端 userId 读取身份。公告和回复已经写入 MySQL，关闭浏览器后重新选择同一身份可复查。
+1. 按 [README](../README.md) 启动 MySQL，确认已执行 01、02、06、07 脚本。07 只执行一次。旧版测试身份没有登录密码。
+2. IDEA 运行 application，打开 http://127.0.0.1:8080/ ，端口以启动日志为准。普通窗口和无痕窗口分别登录同一个班的管理员和普通成员。新注册账号默认没有班级，需要事先准备成员关系。
+3. 在“我的班级”选中目标班，点“班级公告”。管理员发布一条新公告。同学点“刷新公告”，记录未读数。打开新公告，未读减一，再点一次数量保持不变。
+4. 打开 F12 → 网络 → Fetch/XHR，回复“收到”。查看 POST 请求的 201 响应。管理员刷新原来的详情页，页面会重新打开该公告并显示回复。
+5. 退出后访问原链接，页面提示登录。外班用户和已被移出的成员无法读写该班公告。正式登录后身份取自服务端会话，默认没有测试身份选择器。
 
 ## 跟着一次发布读代码
 
@@ -35,8 +35,8 @@
 
 ## 待组内联调
 
-基于 feature-class-management 的 71ca5be，使用 ClassService 和 ClassSession。第一周页面保留在 feature-notice-preview 分支，合并时采用本版的 /notice/index.html，避免旧的 local 静态文件覆盖。
+已对接主分支的注册、登录、退出、ClassService 和 ClassSession。NoticeLoginTests 使用两个注册账号，调用 ClassService.addMember 模拟审批通过后的入班步骤，验证权限变化。实际审批页面和推送渠道仍需等对应模块接入。
 
-目前 queueNotice 只将 class_id 和 notice_id 写入 notice_event，未向外发送消息。C 模块提供正式队列后，应在同一事务中交接未处理事件并填写 handed_off_at，按公告编号去重，提交后再投递。接收人由服务端确认。真实账号、审批入班和消息送达需另做全组联调。
+目前 queueNotice 只将 class_id 和 notice_id 写入 notice_event，未向外发送消息。C 模块提供正式队列后，应在同一事务中交接未处理事件并填写 handed_off_at，按公告编号去重，提交后再投递。接收人由服务端确认。
 
 在项目根目录运行 .\mvnw.cmd clean verify。NoticeTests 使用独立 H2 数据库，覆盖重复阅读、回复、按班权限、移除成员、参数校验、分页和事务回滚。

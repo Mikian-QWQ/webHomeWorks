@@ -64,3 +64,14 @@ button:disabled { opacity:.55; cursor:default }
 .board > * { min-width:0 }
 .hero p { max-width:65% }
 @media (max-width:750px) { .hero p { max-width:100% } }
+/* The home screen uses these ids for a two-column layout and a member count. */
+#workspace { display:block }
+#detail { display:block }
+#pages button { display:inline-flex }
+#failure p { margin-bottom:12px }
+#reader h3 { margin-top:14px }
+.byline,.filters { flex-wrap:wrap }
+.byline { overflow-wrap:anywhere }
+nav a:not(.brand) { color:var(--green); text-decoration:none }
+nav a:hover { text-decoration:underline }
+#who { overflow-wrap:anywhere }

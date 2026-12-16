@@ -19,8 +19,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     "spring.datasource.url=jdbc:h2:mem:classes;MODE=MySQL;DB_CLOSE_DELAY=-1",
     "spring.datasource.username=sa", "spring.datasource.password=",
     "spring.sql.init.mode=always",
-    "spring.sql.init.schema-locations=file:database/01_user.sql,file:database/02_class.sql,file:database/03_student_no.sql",
-    "spring.sql.init.data-locations=file:database/local/01_demo.sql,file:database/local/02_student_no.sql"
+    "spring.sql.init.schema-locations=file:database/01_user.sql,file:database/02_class.sql",
+    "spring.sql.init.data-locations=file:database/local/01_demo.sql"
 })
 @AutoConfigureMockMvc
 @ActiveProfiles("local")
@@ -29,9 +29,12 @@ class ApplicationTests {
     @Autowired JdbcTemplate jdbc;
 
     @Test
-    void rootServesLocalDashboard() throws Exception {
+    void rootServesClassWorkspace() throws Exception {
         mvc.perform(get("/")).andExpect(status().isOk()).andExpect(forwardedUrl("index.html"));
         mvc.perform(get("/index.html")).andExpect(content().string(org.hamcrest.Matchers.containsString("/class/home.js")));
+        mvc.perform(get("/class/home.js")).andExpect(status().isOk())
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("/api/classes/context")))
+            .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("/api/demo/classes"))));
     }
 
     @Test
@@ -96,8 +99,7 @@ class ApplicationTests {
 
     @Test
     void localAssetsAvailable() throws Exception {
-        for (String path : new String[]{"/class/manage.html", "/class/manage.css", "/class/manage.js",
-                "/class/home.css", "/class/campus.svg", "/common/api.js", "/class/home.js",
+        for (String path : new String[]{"/class/home.css", "/class/campus.svg", "/common/api.js", "/class/home.js",
                 "/webjars/jquery/3.7.1/jquery.min.js", "/webjars/bootstrap/5.3.3/css/bootstrap.min.css"}) {
             mvc.perform(get(path)).andExpect(status().isOk());
         }

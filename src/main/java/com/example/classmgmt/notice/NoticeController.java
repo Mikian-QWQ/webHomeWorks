@@ -3,6 +3,7 @@ package com.example.classmgmt.notice;
 import com.example.classmgmt.classmanage.service.ClassSession;
 import com.example.classmgmt.notice.NoticeModels.*;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +19,11 @@ public class NoticeController {
     public NoticeController(ClassSession session, NoticeService service) {
         this.session = session;
         this.service = service;
+    }
+
+    @ModelAttribute
+    void preventSharedCache(HttpServletResponse response) {
+        response.setHeader("Cache-Control", "no-store");
     }
 
     private long writer(HttpServletRequest request) {

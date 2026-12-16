@@ -21,10 +21,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest(properties = {
     "spring.datasource.url=jdbc:h2:mem:management;MODE=MySQL;DB_CLOSE_DELAY=-1",
-    "spring.datasource.username=sa", "spring.datasource.password=", "classes.creator-ids=1,2",
+    "spring.datasource.username=sa", "spring.datasource.password=", "classes.creator-ids=1,2", "classes.demo-identities=true",
     "spring.sql.init.mode=always",
-    "spring.sql.init.schema-locations=file:database/01_user.sql,file:database/02_class.sql,file:database/03_student_no.sql",
-    "spring.sql.init.data-locations=file:database/local/01_demo.sql,file:database/local/02_student_no.sql"
+    "spring.sql.init.schema-locations=file:database/01_user.sql,file:database/02_class.sql",
+    "spring.sql.init.data-locations=file:database/local/01_demo.sql"
 })
 @AutoConfigureMockMvc
 @ActiveProfiles("local")
@@ -83,6 +83,81 @@ class ClassManagementTests {
     }
 
     @Test
+    @Transactional
+    void patchOnlyAffectsSuppliedFields() throws Exception {
+        String csrf = token(1);
+        mvc.perform(patch("/api/classes/12").session(session).header(HEADER, csrf)
+            .contentType("application/json").content("{\"name\":\" 新班名 \"}"))
+            .andExpect(status().isOk());
+        mvc.perform(get("/api/classes/12").session(session))
+            .andExpect(jsonPath("$.data.name").value("新班名"))
+            .andExpect(jsonPath("$.data.description").value("软件工程专业 · 甲班"))
+            .andExpect(jsonPath("$.data.inviteCode").value("A7K29"));
+        mvc.perform(patch("/api/classes/12").session(session).header(HEADER, csrf)
+            .contentType("application/json").content("{\"description\":\"\"}"))
+            .andExpect(status().isOk());
+        mvc.perform(get("/api/classes/12").session(session))
+            .andExpect(jsonPath("$.data.name").value("新班名"))
+            .andExpect(jsonPath("$.data.description").value(""));
+    }
+
+    @Test
+    void rejectsInvalidPatchesAndIds() throws Exception {
+        String csrf = token(1);
+        for (String body : new String[]{"{}", "{\"name\":\"  \"}", "{\"role\":\"ADMIN\"}",
+                "{\"description\":\"" + "字".repeat(256) + "\"}"}) {
+            mvc.perform(patch("/api/classes/12").session(session).header(HEADER, csrf)
+                .contentType("application/json").content(body))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+        }
+        for (String path : new String[]{"/0", "/-1/members", "/abc"}) {
+            mvc.perform(get("/api/classes" + path).session(session))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+        }
+    }
+
+    @Test
+    @Transactional
+    void oneAccountCanHaveDifferentRolesAcrossClasses() throws Exception {
+        service.addMember(13L, 1L);
+        String csrf = token(1);
+        mvc.perform(get("/api/classes/13").session(session))
+            .andExpect(jsonPath("$.data.role").value("MEMBER"))
+            .andExpect(jsonPath("$.data.inviteCode").doesNotExist());
+        mvc.perform(patch("/api/classes/13").session(session).header(HEADER, csrf)
+            .contentType("application/json").content("{\"name\":\"错误修改\"}"))
+            .andExpect(status().isForbidden());
+        assertTrue(service.isAdmin(12L, 1L));
+        assertFalse(service.isAdmin(13L, 1L));
+        assertTrue(service.isMember(13L, 1L));
+    }
+
+    @Test
+    void outsiderCannotReadOrChangeSettings() throws Exception {
+        String csrf = token(3);
+        mvc.perform(get("/api/classes").session(session)).andExpect(jsonPath("$.data").isEmpty());
+        mvc.perform(get("/api/classes/12").session(session)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/classes/12/members").session(session)).andExpect(status().isForbidden());
+        mvc.perform(patch("/api/classes/12").session(session).header(HEADER, csrf)
+            .contentType("application/json").content("{\"name\":\"错误修改\"}"))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @Transactional
+    void canRemoveOneOfTwoAdminsButCannotRepeat() throws Exception {
+        jdbc.update("UPDATE class_member SET member_role='ADMIN' WHERE class_id=12 AND user_id=4");
+        String csrf = token(4);
+        mvc.perform(delete("/api/classes/12/members/1").session(session).header(HEADER, csrf))
+            .andExpect(status().isOk());
+        mvc.perform(delete("/api/classes/12/members/1").session(session).header(HEADER, csrf))
+            .andExpect(status().isNotFound());
+        assertEquals(java.util.List.of(4L), service.memberIds(12L));
+        token(1);
+        mvc.perform(get("/api/classes/12").session(session)).andExpect(status().isForbidden());
+    }
+
+    @Test
     void invalidInputsAndMissingToken() throws Exception {
         String csrf = token(1);
         for (String value : new String[]{"  ", "a".repeat(81)}) {
@@ -98,7 +173,10 @@ class ClassManagementTests {
         String csrf = token(4);
         mvc.perform(get("/api/classes").session(session)).andExpect(jsonPath("$.data[0].inviteCode").doesNotExist());
         mvc.perform(get("/api/classes/12/members").session(session))
-            .andExpect(jsonPath("$.data[1].studentNo").value("DEMO-004"));
+            .andExpect(jsonPath("$.data[1].userId").value(4))
+            .andExpect(jsonPath("$.data[1].displayName").value("甲班同学"))
+            .andExpect(jsonPath("$.data[1].role").value("MEMBER"))
+            .andExpect(jsonPath("$.data[1].length()").value(3));
         mvc.perform(patch("/api/classes/12").session(session).header(HEADER, csrf)
             .contentType("application/json").content("{\"name\":\"错误修改\"}")).andExpect(status().isForbidden());
         mvc.perform(post("/api/classes").session(session).header(HEADER, csrf)
