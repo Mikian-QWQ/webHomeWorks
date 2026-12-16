@@ -7,7 +7,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public class CurrentUser {
-    static final String KEY = "userId";
+    public static final String KEY = "userId";
     private final HttpServletRequest request;
 
     public CurrentUser(HttpServletRequest request) {

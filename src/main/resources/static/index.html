@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>班级人员信息管理系统</title>
+  <meta name="_csrf" content="">
+  <title>我的班级 · 班级人员信息管理系统</title>
   <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
   <link rel="stylesheet" href="/class/home.css">
   <script defer src="/webjars/jquery/3.7.1/jquery.min.js"></script>
@@ -12,39 +13,89 @@
 </head>
 <body>
 <header>
-  <nav class="wrap d-flex align-items-center" aria-label="主导航">
-    <a class="order-last" href="/user/login.html">我的账号</a>
+  <nav class="wrap" aria-label="主导航">
     <a class="brand" href="/">
       <svg viewBox="0 0 36 36" width="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#216655"/><path d="M7 10Q13 10 17 13V27Q13 24 7 24M29 10Q23 10 19 13V27Q23 24 29 24" fill="#fff"/></svg>
       班级人员信息管理系统
     </a>
-    <a href="#classes">班级列表</a><a href="#system">运行状态</a>
+    <span id="account"></span>
+    <a id="profile" href="/user/login.html" hidden>我的账号</a>
+    <button type="button" class="quiet" id="logout" hidden>退出登录</button>
   </nav>
 </header>
-<main class="wrap">
+<main class="wrap" id="classes">
   <section class="hero">
-    <span>本地开发环境</span>
-    <h1>班级工作台</h1>
-    <p>查看测试班级，检查系统运行状态。</p>
+    <h1>我的班级</h1>
+    <p id="summary">正在读取班级信息…</p>
+    <button id="create" class="primary" type="button" hidden>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>创建班级
+    </button>
   </section>
-  <section id="classes" aria-labelledby="classes-title">
-    <div class="bar"><h2 id="classes-title">测试班级</h2>
-      <button id="reload" type="button" class="btn btn-sm">
-        <svg viewBox="0 0 24 24" width="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10a9 9 0 1 0-2 8M21 3v7h-7"/></svg>
-        <span>刷新数据</span>
-      </button>
-    </div>
-    <div id="message" role="alert" class="alert alert-warning" hidden></div>
-    <div id="list" aria-live="polite">正在加载班级…</div>
-  </section>
-  <section id="system" aria-labelledby="status-title">
-    <div class="bar"><h2 id="status-title">运行状态</h2><small id="time"></small></div>
-    <div class="status-box" aria-live="polite">
-      <div>后端服务 <small>Spring Boot</small><strong id="health">检测中</strong></div>
-      <div>数据库 <small>MySQL</small><strong id="database">检测中</strong></div>
+  <div id="notice" role="status" hidden></div>
+  <section class="panel welcome" id="welcome" hidden>
+    <div><h2>登录班级工作台</h2><p>登录后查看你的班级和成员名单。</p></div>
+    <div class="links">
+      <a href="/user/login.html#register" class="quiet">注册账号</a>
+      <a href="/user/login.html" class="primary">登录</a>
     </div>
   </section>
+  <section class="panel empty" id="empty" hidden>
+    <h2 id="emptyTitle"></h2>
+    <p id="hint"></p>
+    <button type="button" class="quiet" id="retry">重新加载</button>
+  </section>
+  <div id="workspace" hidden>
+    <aside class="panel">
+      <div class="bar"><h2>班级列表 <span class="count" id="total"></span></h2></div>
+      <div id="choices" role="group" aria-label="选择班级"></div>
+    </aside>
+    <div id="detail">
+      <section class="panel" aria-label="班级信息">
+        <div class="bar">
+          <span id="role" class="badge-role"></span>
+          <button id="edit" type="button" class="quiet" hidden>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4 4 4M3 17l4-1L18 5l-3-3L4 13z"/></svg>编辑班级
+          </button>
+        </div>
+        <h2 id="name"></h2>
+        <p id="description"></p>
+        <div id="invite" hidden>
+          邀请码 <code id="code"></code>
+          <button type="button" id="copy" class="quiet">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M4 13H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v1"/></svg>复制
+          </button>
+        </div>
+      </section>
+      <section class="panel roster" aria-labelledby="membersTitle">
+        <div class="bar">
+          <h2 id="membersTitle">班级成员 <span class="count" id="count"></span></h2>
+          <button type="button" id="reload" class="quiet">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10a9 9 0 1 0-2 8M21 3v7h-7"/></svg>刷新
+          </button>
+        </div>
+        <table>
+          <thead><tr><th>姓名</th><th>身份</th><th id="actions">操作</th></tr></thead>
+          <tbody id="members"></tbody>
+        </table>
+      </section>
+    </div>
+  </div>
   <noscript>请启用 JavaScript 后重新加载页面。</noscript>
 </main>
+<dialog id="editor" aria-labelledby="editTitle">
+  <form id="settings">
+    <h2 id="editTitle"></h2>
+    <label>班级名称<input id="className" class="form-control" required maxlength="80" placeholder="输入班级名称" autofocus></label>
+    <label>班级简介 <small>选填</small><textarea id="intro" class="form-control" rows="4" maxlength="255" placeholder="介绍一下你的班级"></textarea></label>
+    <p role="alert"></p>
+    <footer><button type="button" class="quiet cancel">取消</button><button type="submit" class="primary" id="save">保存</button></footer>
+  </form>
+</dialog>
+<dialog id="confirm" aria-labelledby="removeTitle">
+  <h2 id="removeTitle">确认移除成员？</h2>
+  <p id="question"></p>
+  <p role="alert"></p>
+  <footer><button type="button" class="quiet cancel" autofocus>取消</button><button type="button" class="danger" id="remove">确认移除</button></footer>
+</dialog>
 </body>
 </html>

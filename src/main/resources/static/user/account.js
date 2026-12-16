@@ -47,13 +47,13 @@ form.addEventListener('submit', async event => {
     const register = location.hash === '#register';
     byId('submit').disabled = true;
     try {
-        const result = await write(register ? 'register' : 'login', Object.fromEntries(new FormData(form)));
+        await write(register ? 'register' : 'login', Object.fromEntries(new FormData(form)));
         history.replaceState(null, '', location.pathname);
         if (register) {
             renderForm();
             message('注册成功，请使用刚创建的账号登录。');
             byId('password').focus();
-        } else renderProfile(result.data);
+        } else location.replace('/#classes');
     } catch (error) { failed(error); }
     finally { byId('submit').disabled = false; }
 });

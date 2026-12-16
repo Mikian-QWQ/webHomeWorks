@@ -22,6 +22,10 @@ class MissingTablesTests {
             .andExpect(jsonPath("$.code").value("DATABASE_UNAVAILABLE"))
             .andExpect(jsonPath("$.message").value("无法读取测试班级，请检查 MySQL、连接配置和建表脚本。"))
             .andExpect(jsonPath("$.trace").doesNotExist());
+        mvc.perform(get("/api/classes").sessionAttr("userId", 1L))
+            .andExpect(status().isServiceUnavailable())
+            .andExpect(jsonPath("$.code").value("DATABASE_UNAVAILABLE"))
+            .andExpect(jsonPath("$.trace").doesNotExist());
         mvc.perform(get("/api/health")).andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("UP"));
     }
