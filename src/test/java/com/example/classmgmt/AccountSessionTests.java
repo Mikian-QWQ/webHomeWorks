@@ -74,4 +74,29 @@ class AccountSessionTests {
         mvc.perform(get("/api/auth/me")).andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("请先登录"));
     }
+    @Test
+    void registrationWithLoginRotatesSessionWithoutChangingLegacyRegistration() throws Exception {
+        var guest = new MockHttpSession();
+        var result = send(guest, "register-and-login", BODY.replace("Test_1", "signup_2"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.data.account").value("signup_2"))
+                .andReturn();
+        var loggedIn = (MockHttpSession) result.getRequest().getSession(false);
+        assertTrue(guest.isInvalid());
+        assertInstanceOf(Long.class, loggedIn.getAttribute("userId"));
+        assertNull(loggedIn.getAttribute("class.csrf"));
+        mvc.perform(get("/api/auth/me").session(loggedIn)).andExpect(status().isOk());
+    }
+
+    @Test
+    void csrfFailureDistinguishableFromPermissionDenied() throws Exception {
+        var session = new MockHttpSession();
+        var version = mvc.perform(get("/api/auth/csrf").session(session))
+                .andExpect(header().exists("X-Session-Version")).andReturn()
+                .getResponse().getHeader("X-Session-Version");
+        mvc.perform(get("/api/classes/context").session(session))
+                .andExpect(header().string("X-Session-Version", version));
+        mvc.perform(post("/api/auth/login").session(session).contentType("application/json").content(BODY))
+                .andExpect(status().isForbidden()).andExpect(header().string("X-CSRF-Invalid", "true"))
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+    }
 }

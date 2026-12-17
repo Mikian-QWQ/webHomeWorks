@@ -1,0 +1,53 @@
+.auth-page { background: #f0f6f3; }
+.auth {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(420px, .95fr);
+  max-width: 984px;
+  margin: clamp(32px, 8vh, 96px) auto;
+  width: calc(100% - 64px);
+  min-height: min(560px, 76vh);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  background: var(--paper);
+}
+.auth-art {
+  background: url(sky.svg) center 12% / 100% auto no-repeat,
+    var(--mint) url(/class/campus.svg) center bottom / 116% auto no-repeat;
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: clamp(32px, 5vw, 60px) 10%;
+}
+.auth-content { align-self: center; padding: 42px clamp(24px, 4vw, 56px); min-width: 0; }
+.auth-modes { display: flex; gap: 24px; margin-block: 22px; border-bottom: 1px solid var(--line); }
+.auth-modes a {
+  color: var(--muted); text-decoration: none; padding: 10px 0;
+  font-size: .9375rem; font-weight: 600; border-bottom: 3px solid transparent;
+}
+.auth-modes a:hover { color: var(--deep); background: var(--ground); }
+.auth-modes a[aria-current] { color: var(--brand); border-color: var(--brand); }
+.auth-action { width: 100%; margin-top: 20px; }
+.ui-link.auth-action { display: block; text-align: center; padding: 6px 0; }
+.forgot {
+  display: block; margin: 14px 0 0 auto; background: transparent; border: 0;
+  color: var(--muted); font-size: var(--small); padding: 0;
+}
+.forgot small { padding: 2px 6px; background: var(--ground); border-radius: var(--radius-sm); }
+.auth-detail, .bind-info { color: var(--muted); margin-block: var(--space-4); }
+.device-code { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0; }
+.scan-time { font-variant-numeric: tabular-nums; margin-top: var(--space-4); color: var(--muted); }
+.scan-time [role=timer] { font-weight: 700; color: var(--brand); }
+@media (max-width: 768px) {
+  .auth { width: min(480px, 100% - 32px); margin: 24px auto; grid-template-columns: 100%; min-height: 0; }
+  .auth-art {
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    min-height: 110px; background: var(--mint) url(/class/campus.svg) right bottom / auto 106px no-repeat; padding: 0;
+  }
+  .auth-content { padding: 24px 20px; }
+  .auth-modes { margin: 12px 0 18px; }
+  .auth-modes a { font-size: var(--small); }
+  .auth-page .ui-nav { gap: 10px; }
+  .auth-page .ui-link { font-size: .8125rem; }
+}

@@ -4,7 +4,7 @@ import com.example.classmgmt.classmanage.entity.ClassModels.Identity;
 import com.example.classmgmt.classmanage.mapper.ManagementMapper;
 import jakarta.servlet.http.HttpSession;
 import java.util.List;
-import java.util.UUID;
+import com.example.classmgmt.user.SessionService;
 import org.springframework.core.env.Environment;
 import com.example.classmgmt.user.CurrentUser;
 import org.springframework.http.HttpStatus;
@@ -13,7 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public class ClassSession {
-    private static final String TOKEN = "class.csrf";
+    private final SessionService sessions;
     private static final String DEMO_ID = "class.demoId";
     private static final List<Identity> SAMPLES = List.of(
         new Identity(1L, "甲班管理员"), new Identity(2L, "乙班管理员"),
@@ -22,7 +22,8 @@ public class ClassSession {
     private final HttpSession session;
     private final ManagementMapper mapper;
 
-    public ClassSession(Environment environment, HttpSession session, ManagementMapper mapper) {
+    public ClassSession(Environment environment, HttpSession session, ManagementMapper mapper, SessionService sessions) {
+        this.sessions = sessions;
         this.local = environment.matchesProfiles("local & !prod & !production")
                 && environment.getProperty("classes.demo-identities", Boolean.class, false);
         this.session = session;
@@ -58,17 +59,14 @@ public class ClassSession {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "该测试身份不可用。");
         }
         session.setAttribute(DEMO_ID, id);
-        session.removeAttribute(TOKEN);
+        sessions.reset(session);
     }
 
     public String token() {
-        if (session.getAttribute(TOKEN) == null) session.setAttribute(TOKEN, UUID.randomUUID().toString());
-        return (String) session.getAttribute(TOKEN);
+        return sessions.token(session);
     }
 
     public void checkToken(String value) {
-        if (value == null || !value.equals(session.getAttribute(TOKEN))) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "会话已变化，请刷新页面后重试。");
-        }
+        sessions.check(session, value);
     }
 }

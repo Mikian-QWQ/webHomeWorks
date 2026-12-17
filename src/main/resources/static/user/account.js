@@ -1,76 +1,210 @@
-const form = document.querySelector('form');
-const profile = document.querySelector('section');
-const byId = id => document.getElementById(id);
+(() => {
+    const fields = ui.fields('#credentials');
+    const github = '/api/auth/github/';
+    const post = (path, data) => api(path, {method: 'POST', data});
+    const show = (selector, visible) => $(selector).prop('hidden', !visible);
+    const state = {mode: '', version: 0, ticket: null, timer: null, countdown: null, sending: false};
+    const errors = {
+        expired: '授权已失效，请重新扫码。',
+        denied: '已取消 GitHub 授权，可重新扫码或使用账号登录。',
+        unavailable: 'GitHub 登录暂不可用，请使用账号密码登录。'
+    };
 
-function message(text, error = false) {
-    byId('message').textContent = text;
-    byId('message').classList.toggle('text-danger', error);
-}
-
-function renderForm() {
-    const register = location.hash === '#register';
-    form.hidden = false;
-    profile.hidden = true;
-    byId('title').textContent = register ? '创建账号' : '登录班级工作台';
-    byId('nameBox').hidden = !register;
-    byId('name').disabled = !register;
-    byId('name').required = register;
-    byId('password').value = '';
-    byId('password').autocomplete = register ? 'new-password' : 'current-password';
-    byId('submit').textContent = register ? '注册' : '登录';
-    byId('switchMode').href = register ? '#login' : '#register';
-    byId('switchMode').textContent = register ? '已有账号？去登录' : '还没有账号？去注册';
-    message('');
-}
-
-function renderProfile(user) {
-    form.hidden = true;
-    profile.hidden = false;
-    form.reset();
-    byId('title').textContent = user.displayName;
-    byId('detail').textContent = '账号 ' + user.account + ' · 用户编号 ' + user.id;
-    message('已登录');
-}
-
-async function write(action, data) {
-    const token = await api('/api/auth/csrf');
-    document.querySelector('meta[name="_csrf"]').content = token.data.token;
-    return api('/api/auth/' + action, {method: 'POST', data});
-}
-
-function failed(error) {
-    message(error.responseJSON?.message || '请求失败，请稍后重试。', true);
-}
-
-form.addEventListener('submit', async event => {
-    event.preventDefault();
-    const register = location.hash === '#register';
-    byId('submit').disabled = true;
-    try {
-        await write(register ? 'register' : 'login', Object.fromEntries(new FormData(form)));
-        history.replaceState(null, '', location.pathname);
-        if (register) {
-            renderForm();
-            message('注册成功，请使用刚创建的账号登录。');
-            byId('password').focus();
-        } else location.replace('/#classes');
-    } catch (error) { failed(error); }
-    finally { byId('submit').disabled = false; }
-});
-
-byId('logout').onclick = async () => {
-    try {
-        await write('logout');
-        renderForm();
-        message('已退出登录。');
-    } catch (error) { failed(error); }
-};
-
-window.addEventListener('hashchange', () => { if (!form.hidden) renderForm(); });
-window.addEventListener('pageshow', async () => {
-    try { renderProfile((await api('/api/auth/me')).data); }
-    catch (error) {
-        if (error.status === 401) renderForm();
-        else failed(error);
+    function message(value = '', error = false) {
+        $('#message').text(value).toggleClass('ui-alert-error', error);
+        show('#message', Boolean(value));
     }
-});
+
+    function stopScan(cancel) {
+        clearTimeout(state.timer);
+        clearInterval(state.countdown);
+        if (cancel && state.ticket) post(github + 'device/cancel', {ticketId: state.ticket}).fail(() => {});
+        state.ticket = null;
+        show('#device', false);
+        $('#userCode,#countdown,#copyStatus').empty();
+    }
+
+    function qr(uri) {
+        if (uri !== 'https://github.com/login/device') throw new Error('验证地址无效');
+        const matrix = qrcodegen.QrCode.encodeText(uri, qrcodegen.QrCode.Ecc.MEDIUM);
+        const canvas = $('#qr')[0];
+        const size = matrix.size + 8;
+        canvas.width = canvas.height = size * 6;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#000';
+        for (let y = 0; y < matrix.size; y++)
+            for (let x = 0; x < matrix.size; x++)
+                if (matrix.getModule(x, y)) ctx.fillRect((x + 4) * 6, (y + 4) * 6, 6, 6);
+    }
+
+    function finish(text) {
+        stopScan(false);
+        $('#scanStatus').text(text);
+        show('#restart', true);
+    }
+
+    async function scan(version) {
+        let interval;
+        show('#restart', false);
+        $('#scanStatus').text('正在获取二维码…');
+        try {
+            const {data} = await post(github + 'device/start');
+            if (version !== state.version) return;
+            state.ticket = data.ticketId;
+            interval = data.interval;
+            qr(data.verificationUri);
+            $('#verification').attr('href', data.verificationUri);
+            $('#userCode').text(data.userCode);
+            show('#device', true);
+            $('#scanStatus').text('等待授权');
+            const end = Date.now() + data.expiresIn * 1000;
+            const tick = () => {
+                const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+                $('#countdown').text(Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'));
+                if (!left) finish(errors.expired);
+            };
+            state.countdown = setInterval(tick, 1000);
+            tick();
+            async function poll() {
+                if (version !== state.version || !state.ticket) return;
+                try {
+                    const {data: result} = await post(github + 'device/poll', {ticketId: data.ticketId});
+                    if (version !== state.version || !state.ticket) return;
+                    if (result.status === 'PENDING') {
+                        $('#scanStatus').text('等待授权');
+                        interval = result.interval;
+                        state.timer = setTimeout(poll, interval * 1000);
+                    } else if (result.status === 'NEED_BIND') {
+                        stopScan(false);
+                        location.replace('#bind');
+                    } else if (result.status === 'LOGGED_IN') {
+                        stopScan(false);
+                        location.replace('/#classes');
+                    } else finish(result.status === 'DENIED' ? errors.denied : errors.expired);
+                } catch (e) {
+                    if (version !== state.version || !state.ticket) return;
+                    if (e.status === 502 || e.status === 0) {
+                        $('#scanStatus').text('连接中断，正在重试…');
+                        state.timer = setTimeout(poll, Math.max(interval, 10) * 1000);
+                    } else finish(e.responseJSON.message);
+                }
+            }
+            state.timer = setTimeout(poll, data.interval * 1000);
+        } catch (e) {
+            if (version === state.version) finish(e.responseJSON?.message || '二维码生成失败，请重试。');
+        }
+    }
+
+    async function render() {
+        const version = ++state.version;
+        const hash = location.hash.slice(1);
+        const mode = ['register', 'github', 'bind', 'bind-register'].includes(hash) ? hash : 'login';
+        const registration = mode.endsWith('register');
+        const binding = mode.startsWith('bind');
+        if (state.mode.startsWith('bind') && !binding) post(github + 'cancel').fail(() => {});
+        stopScan(true);
+        state.mode = mode;
+        message(errors[hash], Boolean(errors[hash]));
+        const title = {login: '登录班级工作台', register: '创建账号', github: '登录班级工作台',
+            bind: '关联已有账号', 'bind-register': '注册并绑定账号'}[mode];
+        $('#title').text(title);
+        if (version > 1 && !$('.auth-modes a').is(':focus')) $('#title').trigger('focus');
+        document.title = title + ' · 班级人员信息管理系统';
+        show('.auth-modes', !registration && !binding);
+        $('.auth-modes a').removeAttr('aria-current');
+        $(mode === 'github' ? '#scanLink' : '#loginLink').attr('aria-current', 'page');
+        show('#credentials,.bind-info', false);
+        show('#cancelBind', binding);
+        show('#scan', mode === 'github');
+        $('#password').val('').attr('autocomplete', registration ? 'new-password' : 'current-password');
+        if (mode === 'github') return scan(version);
+        if (binding) {
+            try {
+                const {data} = await api(github + 'pending');
+                if (version !== state.version) return;
+                $('#githubName').text(data.login);
+                show('.bind-info', true);
+            } catch (e) {
+                if (version === state.version) message(e.responseJSON.message, true);
+                return;
+            }
+        }
+        show('#credentials', true);
+        show('#nameBox', registration);
+        $('#name').prop('disabled', !registration);
+        show('#forgot', mode === 'login');
+        $('#submit').text({register: '注册并进入工作台', login: '登录', bind: '确认绑定并登录',
+            'bind-register': '注册并绑定'}[mode]);
+        $('#switchMode').attr('href', binding ? (registration ? '#bind' : '#bind-register')
+            : (registration ? '#login' : '#register')).text(binding
+            ? (registration ? '验证已有本地账号' : '注册新本地账号')
+            : (registration ? '已有账号？去登录' : '还没有账号？去注册'));
+        fields.reset();
+    }
+
+    async function init() {
+        show('#retry', false);
+        try {
+            const {data} = await api('/api/auth/me');
+            if (!$('#profilePanel').length) return location.replace('/user/profile.html');
+            $('#title').text(data.displayName);
+            $('#detail').text('账号 ' + data.account + ' · 用户编号 ' + data.id);
+            show('#profilePanel', true);
+            message();
+        } catch (e) {
+            if (e.status === 401) {
+                if ($('#profilePanel').length) return location.replace('/user/login.html');
+                return render();
+            }
+            message(e.responseJSON.message, true);
+            show('#retry', true);
+        }
+    }
+
+    $('#credentials').on('submit', async function (event) {
+        event.preventDefault();
+        if (state.sending || !fields.valid()) return;
+        const path = {login: 'login', register: 'register-and-login', bind: 'github/bind',
+            'bind-register': 'github/register'}[state.mode];
+        state.sending = true;
+        ui.busy('#submit', true);
+        message();
+        try {
+            await post('/api/auth/' + path, Object.fromEntries(new FormData(this)));
+            location.replace('/#classes');
+        } catch (e) {
+            message(e.responseJSON.message, true);
+            if (e.status === 409 && e.responseJSON.message.includes('被使用')) {
+                $('#account').attr('aria-invalid', 'true').trigger('focus');
+                $('#accountError').text(e.responseJSON.message);
+            }
+            if (e.status === 410) show('#credentials', false);
+        } finally {
+            state.sending = false;
+            ui.busy('#submit', false);
+        }
+    });
+    $('#logout').on('click', async function () {
+        ui.busy(this, true);
+        try {
+            await post('/api/auth/logout');
+            location.replace('/user/login.html');
+        } catch (e) { message(e.responseJSON.message, true); }
+        finally { ui.busy(this, false); }
+    });
+    $('#copyCode').on('click', async () => {
+        $('#copyStatus').text(await ui.copy($('#userCode')[0]) ? '已复制' : '已选中，请手动复制。');
+    });
+    $('.ui-skip').on('click', event => {
+        event.preventDefault();
+        $('#main').trigger('focus');
+    });
+    $('#retry').on('click', init);
+    $('#restart').on('click', render);
+    $('#oauth').on('click', () => { state.version++; stopScan(false); });
+    $(window).on('hashchange', () => { if ($('#credentials').length && location.hash !== '#main') render(); })
+        .on('pagehide', () => { state.version++; stopScan(false); $('#password').val(''); })
+        .on('pageshow', e => { if (e.originalEvent.persisted) location.reload(); else init(); });
+})();
