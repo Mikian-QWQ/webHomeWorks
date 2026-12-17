@@ -12,8 +12,12 @@ public class SessionService {
     private static final String VERSION = "auth.version";
     private final HttpServletResponse response;
 
-    public SessionService(HttpServletResponse response) {
+    static final String PASSWORD_VERSION = "auth.passwordVersion";
+    private final AccountService accounts;
+
+    public SessionService(HttpServletResponse response, AccountService accounts) {
         this.response = response;
+        this.accounts = accounts;
     }
 
     public String token(HttpSession session) {
@@ -40,7 +44,13 @@ public class SessionService {
     }
 
     public void login(HttpServletRequest request, long id) {
+        login(request, accounts.find(id));
+    }
+
+    void login(HttpServletRequest request, AccountService.Profile profile) {
         request.getSession(false).invalidate();
-        request.getSession(true).setAttribute(CurrentUser.KEY, id);
+        var session = request.getSession(true);
+        session.setAttribute(PASSWORD_VERSION, profile.passwordVersion());
+        session.setAttribute(CurrentUser.KEY, profile.id());
     }
 }

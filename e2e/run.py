@@ -18,8 +18,8 @@ with zipfile.ZipFile(next(target.glob("class-management-*.jar"))) as app:
         if entry.startswith("BOOT-INF/lib/") and entry.endswith(".jar"):
             app.extract(entry, target)
 cp = os.pathsep.join(["target/classes", "target/BOOT-INF/lib/*", str(h2)])
-sql = ",".join("file:" + p.as_posix() for p in sorted(Path("database").glob("0[1278]_*.sql")))
-env = {k: v for k, v in os.environ.items() if not k.startswith(("GITHUB_", "DB_", "SPRING_"))}
+sql = ",".join("file:" + p.as_posix() for p in sorted(Path("database").glob("0[12789]_*.sql")))
+env = {k: v for k, v in os.environ.items() if not k.startswith(("GITHUB_", "DB_", "SPRING_", "QQ_MAIL_"))}
 server = subprocess.Popen([
     str(Path(os.environ["JAVA_HOME"]) / "bin/java"), "-Dfile.encoding=UTF-8", "-cp", cp, "e2e/Fixture.java",
     "--server.port=0", "--server.address=127.0.0.1", "--classes.creator-ids=1",
@@ -77,6 +77,56 @@ def shot(page, name):
         page.screenshot(path=out / f"{name}-{width}.png", full_page=name not in ("edit", "confirm"), animations="disabled",
                         mask_color="#435f58", mask=[page.locator("#code:visible, #userCode:visible, #githubName:visible")])
     page.set_viewport_size(dict(width=1440, height=960))
+
+
+def check_passwords(page, url):
+    def fixture(command, prefix):
+        server.stdin.write(command + "\n")
+        server.stdin.flush()
+        return wait_for(prefix)
+
+    def receive():
+        page.locator("#email").fill("student@example.org")
+        page.locator("#sendCode").click()
+        expect(page.locator("#sendCode")).to_contain_text("秒")
+        code = fixture("receive", "INBOX ").split()[1]
+        assert code.isdigit() and len(code) == 6
+        page.locator("#mailCode").fill(code)
+
+    current, changed, final = (secrets.token_urlsafe(18) for _ in range(3))
+    page.goto(url + "/user/login.html#register")
+    page.locator("#name").fill("邮箱联调")
+    page.locator("#account").fill("security_test")
+    page.locator("#password").fill(current)
+    page.locator("#submit").click()
+    page.locator("#profile").click()
+    page.locator("#bindEmail").click()
+    shot(page, "bind-email")
+    page.locator("#currentPassword").fill(current)
+    receive()
+    page.locator("#saveSecurity").click()
+    expect(page.locator("#emailState")).to_contain_text("s***@example.org")
+    page.locator("#changePassword").click()
+    page.locator("#currentPassword").fill(current)
+    page.locator("#newPassword").fill(changed)
+    page.locator("#confirmPassword").fill(current)
+    page.locator("#saveSecurity").click()
+    expect(page.locator("#confirmPasswordError")).to_contain_text("不一致")
+    page.locator("#confirmPassword").fill(changed)
+    page.locator("#saveSecurity").click()
+    expect(page.locator("#password")).to_be_visible()
+    fixture("advance", "ADVANCED")
+    page.locator("#forgot").click()
+    shot(page, "reset-password")
+    receive()
+    page.locator("#newPassword").fill(final)
+    page.locator("#confirmPassword").fill(final)
+    page.locator("#saveSecurity").click()
+    expect(page.locator("#message")).to_contain_text("已重置")
+    page.locator("#account").fill("security_test")
+    page.locator("#password").fill(final)
+    page.locator("#submit").click()
+    expect(page.locator("#empty")).to_be_visible()
 
 
 def run(browser, url):
@@ -270,6 +320,10 @@ def run(browser, url):
         gh.goto(url + "/api/auth/github/authorize")
         expect(gh.locator("#empty")).to_be_visible()
         assert gh.request.get(url + "/api/auth/me").json()["data"]["id"] == first
+        security = browser.new_page()
+        security.on("pageerror", lambda exc: failures.append(str(exc)))
+        security.set_default_timeout(6000)
+        check_passwords(security, url)
     assert not failures, failures
 
 

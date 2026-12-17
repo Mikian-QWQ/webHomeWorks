@@ -30,11 +30,21 @@
 .auth-modes a[aria-current] { color: var(--brand); border-color: var(--brand); }
 .auth-action { width: 100%; margin-top: 20px; }
 .ui-link.auth-action { display: block; text-align: center; padding: 6px 0; }
-.forgot {
-  display: block; margin: 14px 0 0 auto; background: transparent; border: 0;
-  color: var(--muted); font-size: var(--small); padding: 0;
+.forgot { display: block; width: fit-content; margin: 10px 0 0 auto; padding-block: 4px; }
+.security-settings { padding-block: var(--space-4); border-block: 1px solid var(--line); }
+.security-settings .ui-bar { margin-top: var(--space-3); color: var(--muted); font-size: var(--small); }
+.security-settings .ui-link { padding-block: var(--space-1); }
+.verification-row {
+  display: grid; grid-column: 1 / -1; gap: var(--space-2);
+  grid-template-columns: minmax(0, 1fr) auto;
 }
-.forgot small { padding: 2px 6px; background: var(--ground); border-radius: var(--radius-sm); }
+.verification-row .ui-control { grid-column: 1; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.verification-row .ui-button { min-width: 7.2em; padding-inline: 10px; }
+.security-form .ui-alert { margin-top: var(--space-4); }
+.security-form .auth-detail { font-size: var(--small); }
+@media (max-width: 359px) {
+  .verification-row { grid-template-columns: minmax(0, 1fr); }
+}
 .auth-detail, .bind-info { color: var(--muted); margin-block: var(--space-4); }
 .device-code { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0; }
 .scan-time { font-variant-numeric: tabular-nums; margin-top: var(--space-4); color: var(--muted); }

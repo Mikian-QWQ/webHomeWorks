@@ -201,7 +201,7 @@ public class GithubAuthService {
             session.setAttribute(FLOW, new Pending(p.identity(), p.expiry(), p.attempts() + 1));
             var profile = accounts.bind(p.identity(), input, create);
             // The transactional service has committed before any login credentials are issued.
-            sessions.login(request, profile.id());
+            sessions.login(request, profile);
             return profile;
         }
     }

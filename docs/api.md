@@ -17,6 +17,21 @@
 | GET /api/auth/me | 无 | 200，当前账号资料。未登录返回 401 |
 | POST /api/auth/logout | 无 | 200，`data: true`，销毁会话 |
 
+## 邮箱与密码管理
+
+所有 POST 均需 CSRF 令牌，包括匿名找回密码。下表中的成功状态均为 200。写入成功返回 `{"data":true}`，不会返回验证码、密码摘要或登录凭据。
+
+| 请求 | JSON 字段 | 行为 |
+| --- | --- | --- |
+| GET /api/auth/email | 无 | 登录后查询 `data.bound` 和 `data.masked`，未绑定时后者为空字符串 |
+| POST /api/auth/email/code | `email`、`currentPassword` | 登录后校验当前密码，向目标邮箱发送绑定码 |
+| POST /api/auth/email/bind | `email`、`currentPassword`、`code` | 登录后验证归属并绑定，重复绑定返回 409 |
+| POST /api/auth/password/change | `currentPassword`、`newPassword` | 登录后修改密码，销毁当前登录会话 |
+| POST /api/auth/password/code | `email` | 可匿名请求，已绑定的地址异步发信。未绑定时响应相同 |
+| POST /api/auth/password/reset | `email`、`code`、`newPassword` | 验证找回码后重置密码，不自动登录 |
+
+`code` 使用 6 位数字字符串，保留前导零。绑定码与重置码不可互用。新密码沿用注册校验，必须与原密码不同。两种改密方式都会使原会话和旧验证码失效。错误状态包括 400 输入或验证码错误、401 未登录、403 CSRF 失效、429 发送过于频繁、502 `MAIL_FAILED` 绑定邮件发送失败、503 `MAIL_NOT_CONFIGURED` 缺少发件配置或 `DATABASE_UNAVAILABLE` 数据库暂不可用。联调见[账号说明](auth.md)。
+
 ## GitHub 登录接口
 
 下表路径均以 `/api/auth/github` 开头。发起授权前应退出已登录账号。每个匿名会话只保留一次有效授权流程。扫码和浏览器授权共享绑定关系。状态流转、配置及故障处理见[账号联调](auth.md)。
@@ -137,4 +152,4 @@ function saveDescription(classId, description) {
 - 仅当 403 带有 `X-CSRF-Invalid: true` 且已有会话版本时，公共模块才刷新令牌。版本一致时最多重试一次。若版本变化，前端返回 401 和 `SESSION_CHANGED`，调用方应停止旧操作并清理私有内容。业务权限不足和网络失败均不会自动重放写请求。
 - [公共样式](../src/main/resources/static/common/ui.css) 提供 `ui-button`、`ui-panel`、`ui-badge`、`ui-table`、`ui-dialog`、`ui-alert`、`ui-empty`、`ui-skeleton` 等类。按区域显示加载和错误状态，使用 `.text()` 展示用户输入及错误消息。
 - 新模块沿用 UTF-8 JSON 约定。参数错误返回 400，未登录返回 401，越权返回 403，业务冲突返回 409。接口变更应在 PR 说明字段和受影响的调用方。
-- 当前 `feature-class` 分支的账号、班级和 GitHub 登录使用 00、01、02、07、08。整组联调还需补齐 03（学号）、04（入班申请与审批）、05（推送记录）、06（公告和回复）。新表或修正使用独立编号脚本，保留已执行的脚本。分支来源与执行顺序见 [README](../README.md)。
+- 当前 `feature-class` 分支的账号、班级、GitHub 登录和邮箱找回使用 00、01、02、07、08、09。整组联调还需补齐 03（学号）、04（入班申请与审批）、05（推送记录）、06（公告和回复）。新表或修正使用独立编号脚本，保留已执行的脚本。分支来源与执行顺序见 [README](../README.md)。

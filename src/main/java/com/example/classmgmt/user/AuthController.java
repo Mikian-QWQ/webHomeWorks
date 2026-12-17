@@ -42,14 +42,14 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     Map<String, Profile> signup(@RequestBody Credentials input, HttpServletRequest request) {
         var profile = accounts.register(input);
-        sessions.login(request, profile.id());
+        sessions.login(request, profile);
         return Map.of("data", profile);
     }
 
     @PostMapping("/login")
     Map<String, Profile> login(@RequestBody Credentials input, HttpServletRequest request) {
         var profile = accounts.authenticate(input);
-        sessions.login(request, profile.id());
+        sessions.login(request, profile);
         return Map.of("data", profile);
     }
 

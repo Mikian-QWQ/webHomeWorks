@@ -34,6 +34,17 @@
       <button id="retry" type="button" class="ui-button" hidden>重试</button>
       <div id="profilePanel" hidden>
         <p id="detail" class="auth-detail"></p>
+        <section class="security-settings" aria-labelledby="securityTitle">
+          <h2 class="ui-heading" id="securityTitle">账号安全</h2>
+          <div class="ui-bar">
+            <span id="emailState" role="status">正在读取绑定邮箱…</span>
+            <a class="ui-link" id="bindEmail" href="/user/password.html?mode=bind" hidden>绑定邮箱</a>
+          </div>
+          <div class="ui-bar">
+            <span>登录密码</span>
+            <a class="ui-link" id="changePassword" href="/user/password.html?mode=change">修改密码</a>
+          </div>
+        </section>
         <a class="ui-button ui-primary auth-action" href="/#classes">进入工作台</a>
         <button id="logout" class="ui-button auth-action" type="button">退出登录</button>
       </div>
