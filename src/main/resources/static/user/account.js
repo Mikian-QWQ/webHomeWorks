@@ -106,7 +106,8 @@
         if (state.mode.startsWith('bind') && !binding) post(github + 'cancel').fail(() => {});
         stopScan(true);
         state.mode = mode;
-        message(errors[hash], Boolean(errors[hash]));
+        const notice = {changed: '密码已修改，请使用新密码登录。', reset: '密码已重置，请使用新密码登录。'}[hash];
+        message(notice || errors[hash], Boolean(errors[hash]));
         const title = {login: '登录班级工作台', register: '创建账号', github: '登录班级工作台',
             bind: '关联已有账号', 'bind-register': '注册并绑定账号'}[mode];
         $('#title').text(title);
@@ -152,7 +153,11 @@
             $('#title').text(data.displayName);
             $('#detail').text('账号 ' + data.account + ' · 用户编号 ' + data.id);
             show('#profilePanel', true);
-            message();
+            message(location.hash === '#verified' ? '邮箱已验证，可用于找回密码。' : '');
+            api('/api/auth/email').done(({data: email}) => {
+                $('#emailState').text(email.bound ? '已验证 · ' + email.masked : '尚未绑定找回密码的邮箱');
+                show('#bindEmail', !email.bound);
+            }).fail(e => $('#emailState').text(e.responseJSON.message));
         } catch (e) {
             if (e.status === 401) {
                 if ($('#profilePanel').length) return location.replace('/user/login.html');

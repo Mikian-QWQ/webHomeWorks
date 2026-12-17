@@ -1,6 +1,6 @@
 # 班级人员信息管理系统
 
-这份指南适用于包含 `database/08_third_party_auth.sql` 的版本。**第一次在 Windows 上搭建，按第 1–6 节操作**，完成后可以注册、登录、创建和管理班级。第 7 节单独启用 GitHub 扫码登录。没有 GitHub 密钥也能启动应用和使用账号密码。
+这份指南适用于包含 `database/09_account_email.sql` 的版本。**第一次在 Windows 上搭建，按第 1–6 节操作**，完成后可以注册、登录、创建和管理班级。第 6.1 节启用 QQ 邮箱找回密码，第 7 节启用 GitHub 扫码登录。两项服务均可选，未配置时仍可注册、登录和修改密码。
 
 | 你的情况 | 从哪里开始 |
 | --- | --- |
@@ -24,8 +24,10 @@
 $required = @(
     'pom.xml', 'mvnw.cmd', '.mvn/wrapper/maven-wrapper.properties',
     'database/00_database.sql', 'database/01_user.sql', 'database/02_class.sql',
-    'database/07_user_auth.sql', 'database/08_third_party_auth.sql',
+    'database/07_user_auth.sql', 'database/08_third_party_auth.sql', 'database/09_account_email.sql',
     'src/main/java/com/example/classmgmt/user/GithubAuthController.java',
+    'src/main/java/com/example/classmgmt/user/PasswordController.java',
+    'src/main/resources/static/user/password.html', 'src/main/resources/static/user/password.js',
     'src/main/resources/static/index.html', 'src/main/resources/static/vendor/qrcodegen.js'
 )
 $missing = $required | Where-Object { -not (Test-Path -LiteralPath $_) }
@@ -96,6 +98,7 @@ SOURCE database/01_user.sql
 SOURCE database/02_class.sql
 SOURCE database/07_user_auth.sql
 SOURCE database/08_third_party_auth.sql
+SOURCE database/09_account_email.sql
 ```
 
 以上是本版的完整启动脚本。03–06 属于其他模块，账号和班级功能不依赖它们。整组联调见第 9 节。新库直接继续 **3C**，不要再运行 3B。
@@ -117,8 +120,9 @@ SHOW COLUMNS FROM user_account;
 | `account` 和 `password_hash` 两列都不存在 | 执行一次 `SOURCE database/07_user_auth.sql` |
 | 这两列都已存在 | 跳过 07。若只存在其中一列，先检查上次迁移为何中断，避免重复添加字段 |
 | 缺少 `third_party_account` | 完成 07 后执行 `SOURCE database/08_third_party_auth.sql` |
+| 缺少 `account_email` | 完成 07 后执行 `SOURCE database/09_account_email.sql` |
 
-已有 01、02、07 的开发库通常只需补 08。保留旧用户、学号和其他模块的表。日常开发不需要导入 `database/local/01_demo.sql`，其中的演示身份没有登录密码。
+已经启用 GitHub 登录的开发库通常只需补 09。保留旧用户、学号和其他模块的表。日常开发不需要导入 `database/local/01_demo.sql`，其中的演示身份没有登录密码。
 
 ### 3C. 核对表和应用账号
 
@@ -129,10 +133,11 @@ USE class_management;
 SHOW TABLES;
 SHOW COLUMNS FROM user_account;
 SHOW CREATE TABLE third_party_account;
+SHOW CREATE TABLE account_email;
 SELECT User, Host FROM mysql.user WHERE User = 'class_app';
 ```
 
-应至少有 `user_account`、`class_info`、`class_member`、`third_party_account` 四张表。用户表应有 `account` 和 `password_hash`。绑定表应有指向用户表的外键，以及 `(provider, provider_user_id)`、`(user_id, provider)` 两个唯一约束。
+应至少有 `user_account`、`class_info`、`class_member`、`third_party_account`、`account_email` 五张表。用户表应有 `account` 和 `password_hash`。第三方绑定表应有指向用户表的外键，以及 `(provider, provider_user_id)`、`(user_id, provider)` 两个唯一约束。邮箱表中的用户编号和邮箱地址各自唯一。
 
 若没有 `class_app@localhost`，在 MySQL 8.0.18 及以上执行下面一条命令。**立即将结果中 generated password 一列保存到本机密码管理器**，第 4 节会用到。已有该账号时沿用原密码，跳过创建语句。
 
@@ -148,7 +153,7 @@ SHOW GRANTS FOR 'class_app'@'localhost';
 EXIT
 ```
 
-回到 **PowerShell**，用刚才的应用账号验证连接。输入的是 `class_app` 的数据库密码。能看到四张项目表后再启动应用。
+回到 **PowerShell**，用刚才的应用账号验证连接。输入的是 `class_app` 的数据库密码。能看到五张项目表后再启动应用。
 
 ```powershell
 mysql -h localhost -P 3306 -u class_app -p -D class_management -e "SHOW TABLES;"
@@ -171,6 +176,8 @@ mysql -h localhost -P 3306 -u class_app -p -D class_management -e "SHOW TABLES;"
 | `GITHUB_REDIRECT_URI` | `http://localhost:8080/api/auth/github/callback` | 默认地址可省略，不能填空字符串 |
 | `SERVER_PORT` | `8080` | 默认端口可省略 |
 | `SPRING_PROFILES_ACTIVE` | `local` | 仅在本机需要演示接口时设置，正式环境禁用 `local` |
+| `QQ_MAIL_ADDRESS` | 已开启 SMTP 的完整 QQ 发件邮箱地址 | 启用邮箱验证和密码找回时必填 |
+| `QQ_MAIL_AUTH_CODE` | 发件邮箱生成的独立 SMTP 授权码 | 与上一项一起设置，切勿填 QQ 登录密码 |
 
 如果修改 `SERVER_PORT`，请把下文浏览器地址中的 `8080` 换成新端口。启用 GitHub 登录时，还要让 `GITHUB_REDIRECT_URI` 与 GitHub 后台登记的回调地址完全一致。
 
@@ -221,6 +228,13 @@ if (-not [string]::IsNullOrWhiteSpace($env:GITHUB_CLIENT_ID)) {
     $env:GITHUB_CLIENT_SECRET = [System.Net.NetworkCredential]::new('', (Read-Host '输入 GitHub OAuth App 的 Client Secret' -AsSecureString)).Password
 }
 
+# QQ 邮箱发信（可选，授权码获取方式见第 6.1 节）
+$env:QQ_MAIL_AUTH_CODE = $null
+$env:QQ_MAIL_ADDRESS = Read-Host '输入完整的 QQ 发件邮箱地址，回车跳过邮件功能'
+if (-not [string]::IsNullOrWhiteSpace($env:QQ_MAIL_ADDRESS)) {
+    $env:QQ_MAIL_AUTH_CODE = [System.Net.NetworkCredential]::new('', (Read-Host '输入 QQ 邮箱 SMTP 授权码' -AsSecureString)).Password
+}
+
 # 清理旧文件、构建并启动
 .\mvnw.cmd clean verify
 if ($LASTEXITCODE -ne 0) { throw '构建失败，请先检查上方 Maven 错误' }
@@ -257,7 +271,17 @@ if ($LASTEXITCODE -ne 0) { throw '构建失败，请检查上方 Maven 错误' }
 
 重新登录后，点击“创建班级”，填写名称和简介。创建者自动成为本班管理员。编辑班级、复制邀请码，再刷新浏览器检查数据是否保留。成员区支持按姓名搜索和按角色筛选，宽度不超过 768px 时显示为卡片。
 
-`CLASS_CREATOR_IDS` 只控制建班资格，请勿预先授权尚未注册的编号。班内角色由 `class_member` 决定，普通成员看不到邀请码和管理按钮，最后一名管理员不能移除。当前版本尚未开放加入班级、审批、公告和忘记密码。要验证多人名单、移除与权限隔离，可以运行第 10 节的独立浏览器测试。
+`CLASS_CREATOR_IDS` 只控制建班资格，请勿预先授权尚未注册的编号。班内角色由 `class_member` 决定，普通成员看不到邀请码和管理按钮，最后一名管理员不能移除。当前版本尚未开放加入班级、审批和公告。要验证多人名单、移除与权限隔离，可以运行第 10 节的独立浏览器测试。
+
+### 6.1 使用 QQ 邮箱找回密码（可选）
+
+1. 已有库先按 3B 补 `09_account_email.sql`。首次升级需要联网运行一次 `.\mvnw.cmd clean verify`，下载 Spring Boot 邮件依赖。
+2. 发件人登录 [QQ 邮箱网页版](https://mail.qq.com/)，在设置中找到“账号与安全”或“账户”下的 POP3/IMAP/SMTP 服务，按指引开启 SMTP 并生成授权码。只有部署应用的人需要配置发件箱。用户可以绑定自己的 QQ 邮箱或其他可收信邮箱。
+3. 在 IDEA 的运行配置中增加 `QQ_MAIL_ADDRESS` 和 `QQ_MAIL_AUTH_CODE`，或按 4B 在 PowerShell 输入。重启应用。发件服务器为 `smtp.qq.com`，使用 SSL 和 TCP 465 端口。正式部署通过服务管理器注入凭据，确保服务器允许出站访问该端口。
+4. 登录后打开[我的账号](http://localhost:8080/user/profile.html)，选择“绑定邮箱”，输入当前密码和收件地址，发送验证码并完成验证。每个账号只绑定一个邮箱，当前版本不支持自助换绑。
+5. 退出登录，点击[忘记密码](http://localhost:8080/user/password.html)，用已绑定邮箱接收 6 位验证码，填写新密码并确认。验证码 5 分钟有效，60 秒后可重发，连续输错 5 次失效。成功后所有设备都要重新登录。
+
+知道当前密码时可直接在“我的账号”选择“修改密码”。忘记密码且未绑定邮箱时，无法通过邮件找回。验证码和限流记录保存在单实例内存中，应用重启后需重新申请。请勿在多实例间直接分流，扩容前先实现共享验证码和限流存储。
 
 ## 7. 启用 GitHub 登录（可选）
 
@@ -300,7 +324,7 @@ $env:GITHUB_REDIRECT_URI = "http://localhost:$($env:SERVER_PORT)/api/auth/github
 
 ### macOS / Linux（Bash）
 
-安装 JDK 17 和 MySQL 8，设置 `JAVA_HOME`，在根目录执行 `sh mvnw -v` 检查 Java 版本。第 2、3 节的 MySQL 命令相同。以下命令对应第 4 节的 9 项配置，仅供本地启动。可选项按回车跳过。
+安装 JDK 17 和 MySQL 8，设置 `JAVA_HOME`，在根目录执行 `sh mvnw -v` 检查 Java 版本。第 2、3 节的 MySQL 命令相同。以下命令对应第 4 节的 11 项配置，仅供本地启动。可选项按回车跳过。
 
 ```bash
 export DB_URL='jdbc:mysql://localhost:3306/class_management'
@@ -325,6 +349,14 @@ if [ -n "$GITHUB_CLIENT_ID" ]; then
     printf '\n'
     export GITHUB_CLIENT_SECRET
 fi
+unset QQ_MAIL_AUTH_CODE
+read -r -p '完整的 QQ 发件邮箱地址，回车跳过邮件功能：' QQ_MAIL_ADDRESS
+export QQ_MAIL_ADDRESS
+if [ -n "$QQ_MAIL_ADDRESS" ]; then
+    read -r -s -p '输入 QQ 邮箱 SMTP 授权码：' QQ_MAIL_AUTH_CODE
+    printf '\n'
+    export QQ_MAIL_AUTH_CODE
+fi
 sh mvnw clean verify && "$JAVA_HOME/bin/java" -jar target/class-management-0.0.1-SNAPSHOT.jar
 ```
 
@@ -347,7 +379,7 @@ sh mvnw clean verify && "$JAVA_HOME/bin/java" -jar target/class-management-0.0.1
 | `05_push.sql` | 推送记录 | `feature-audit` |
 | `06_notice.sql` | 公告、已读、回复和发布事件 | `feature-notice-backend` |
 
-整合版从空库开始时，可按 `00 → 01 → 02 → 07 → 03 → 04 → 05 → 06 → 08` 执行，00 后先执行 `USE class_management;`。已经按第 3 节建库的同学无需重建或重复执行 07、08。在 MySQL 中先检查已有结构。
+整合版从空库开始时，可按 `00 → 01 → 02 → 07 → 03 → 04 → 05 → 06 → 08 → 09` 执行，00 后先执行 `USE class_management;`。已经按第 3 节建库的同学无需重建或重复执行 07、08、09。在 MySQL 中先检查已有结构。
 
 ```sql
 USE class_management;
@@ -366,7 +398,7 @@ SOURCE database/06_notice.sql
 
 ## 10. 测试与开发入口
 
-Maven 使用隔离的 H2 内存库和 GitHub 测试替身，不需要真实 GitHub 密钥。首次成功构建并缓存 Maven 和依赖后，可执行 `.\mvnw.cmd -o clean verify` 验证离线构建。测试报告在 `target/surefire-reports/`。
+Maven 使用隔离的 H2 内存库、模拟收件箱和 GitHub 测试替身，无需真实的 QQ 授权码或 GitHub 密钥。首次成功构建并缓存 Maven 和依赖后，可执行 `.\mvnw.cmd -o clean verify` 验证离线构建。测试报告在 `target/surefire-reports/`。
 
 ### 浏览器回归（可选）
 
@@ -382,7 +414,7 @@ if ($LASTEXITCODE -ne 0) { throw '请先修复构建错误' }
 
 脚本会在随机本机端口启动独立测试服务，自动准备测试账号和成员关系，结束后关闭。成功时输出 `E2E OK`，截图位于 `.local/after/`。若 Maven 使用非默认本地仓库，将 `MAVEN_REPO` 指向含 H2 的仓库目录。可用 `BROWSER_CHANNEL` 指定已安装的 Chromium 浏览器通道。
 
-本次版本已通过 42 项后端测试和 Playwright 模拟回归。真实手机扫码和线上 OAuth 回调仍需另行验收。
+本次版本已通过 52 项后端测试和 Playwright 模拟回归。QQ 邮箱真实收发、真实手机扫码和线上 OAuth 回调仍需另行验收。
 
 ### 源码导航
 
@@ -411,5 +443,6 @@ if ($LASTEXITCODE -ne 0) { throw '请先修复构建错误' }
 | 8080 被占用 | 停止重复启动的本项目实例，或设置 `$env:SERVER_PORT = '8081'` 后重启。同步调整浏览器地址和两处 OAuth 回调配置 |
 | 仍显示旧界面 | 先停止应用，再 clean 构建，从新的 JAR 启动，浏览器强制刷新 |
 | GitHub 登录不可用或授权过期 | 检查两个凭据变量、Device Flow 开关、回调地址、08 表和同一浏览器会话。重新授权时只保留一个扫码页 |
+| 无法绑定邮箱或收不到验证码 | 检查 09 表、QQ 发件地址、SMTP 授权码、465 端口和垃圾邮件。找回密码仅向已验证的邮箱发信，刚绑定后请等待满 60 秒再申请 |
 
 请勿将个人密码、密钥、令牌、真实学生信息或含敏感信息的截图提交到 Git。

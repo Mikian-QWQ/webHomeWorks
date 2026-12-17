@@ -8,11 +8,11 @@
             ? '' : '密码至少 8 位，最多 72 字节，不能全为空格。']
     };
 
-    function check(field, errors) {
+    function check(field, errors, extra) {
         const password = field.type === 'password';
         const value = password ? field.value : field.value.trim();
         const length = password ? new TextEncoder().encode(value).length : value.length;
-        const [max, validate] = rules[field.name];
+        const [max, validate] = extra[field.name] || rules[password ? 'password' : field.name];
         const message = errors && !field.disabled ? validate(value, length) : '';
         $('#' + field.id + 'Count').text(length + ' / ' + max + (password ? ' 字节' : ''));
         $('#' + field.id + 'Error').text(message);
@@ -21,12 +21,12 @@
     }
 
     window.ui = {
-        fields(form) {
-            const inputs = $(form).find('input,textarea').on('input blur', event => check(event.target, true));
+        fields(form, extra = {}) {
+            const inputs = $(form).find('input,textarea').on('input blur', event => check(event.target, true, extra));
             return {
-                reset() { inputs.each((_, field) => { check(field, false); }); },
-                valid() {
-                    const invalid = inputs.toArray().filter(field => !check(field, true));
+                reset() { inputs.each((_, field) => { check(field, false, extra); }); },
+                valid(selector = 'input,textarea') {
+                    const invalid = inputs.filter(selector).toArray().filter(field => !check(field, true, extra));
                     invalid[0]?.focus();
                     return !invalid.length;
                 }

@@ -6,11 +6,11 @@
 
 | 页面 | 用途 |
 | --- | --- |
-| [账号登录](http://localhost:8080/user/login.html) | 使用已有本地账号登录。忘记密码目前只预留入口 |
+| [账号登录](http://localhost:8080/user/login.html) | 使用已有本地账号登录，也可进入[忘记密码](http://localhost:8080/user/password.html) |
 | [注册账号](http://localhost:8080/user/login.html#register) | 注册成功后直接进入工作台 |
 | [GitHub 扫码](http://localhost:8080/user/login.html#github) | 在手机上授权，也可切换到当前浏览器完成授权 |
 | `/user/login.html#bind` | 首次授权后验证已有账号，可切换到 `#bind-register` 注册并绑定 |
-| [我的账号](http://localhost:8080/user/profile.html) | 查看本地账号、用户编号和退出入口 |
+| [我的账号](http://localhost:8080/user/profile.html) | 查看本地账号和用户编号、绑定邮箱、修改密码、退出登录 |
 
 账号使用 3–32 位英文字母、数字或下划线，服务端去除首尾空白后统一为小写。显示名称去除首尾空白后为 1–50 位。密码至少 8 位、最多 72 个 UTF-8 字节，不能全部为空白。密码按原值验证，中文等多字节字符会占用更多字节。旧样例身份没有登录密码。
 
@@ -27,6 +27,15 @@ async function signIn(form) {
 ```
 
 注册页使用 `POST /api/auth/register-and-login`，成功后可直接访问 `GET /api/auth/me`。需要单独测试注册时使用 `POST /api/auth/register`，该接口不会自动登录。两者均返回 201。公共 `api()` 自动处理 CSRF，页面无需在每次写请求前手动获取令牌。
+
+## QQ 邮件与密码找回
+
+按 [README](../README.md) 第 3 节执行 `09_account_email.sql`，第 6.1 节配置 `QQ_MAIL_ADDRESS` 和 `QQ_MAIL_AUTH_CODE`。授权码只供发件服务器使用，前端用户需要输入的是当前应用密码与邮件中的验证码。应用不会自动使用 GitHub 邮箱。
+
+- 绑定前后可查询 `GET /api/auth/email` 检查脱敏状态。每个邮箱和账号一对一，用户必须先完成邮箱验证才能找回密码。
+- 发信使用 QQ SMTP，强制 SSL 及服务器证书身份检查。发送绑定码时发现配置错误或投递失败会显示提示。为保护邮箱注册信息，匿名找回统一提示，服务端异步发送。排查时检查授权码、465 出站访问、QQ 邮箱发送限制和收件箱垃圾邮件。
+- 验证码有效 5 分钟，同一邮箱间隔 60 秒，最多尝试 5 次。每小时限每邮箱 6 次、每来源 IP 30 次、每实例 200 次。反向代理环境请在可信代理层正确传递客户端地址，避免所有用户共享一个 IP 配额。
+- 单实例在内存保存验证码的 HMAC 和计数。重启后重新申请验证码。改密后，密码登录和 GitHub 登录产生的旧会话均在下一次 API 请求时失效，GitHub 绑定关系保留。
 
 ## 本地启用 GitHub 登录
 
