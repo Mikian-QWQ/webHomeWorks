@@ -1,6 +1,41 @@
 # 四人接口与数据约定
 
-## 当前已实现
+## 请求与会话
+
+除健康检查和 OAuth 浏览器跳转外，成功响应使用 `{"data":...}`，业务错误使用 `{"code":"...","message":"..."}`。请求体使用 UTF-8 JSON。班级、用户的本地 ID 为正整数，Java 使用 `Long`，MySQL 使用 `BIGINT`。登录后的账号资料包含 `id`、`account`、`displayName`。班级上下文中的 `user` 只含 `id`、`displayName`，匿名时为 `null`。
+
+所有写请求都要携带同一会话的 Cookie 与 `X-CSRF-TOKEN`，包括注册、登录和扫码轮询。`GET /api/auth/csrf` 的 `data.token` 和 `GET /api/classes/context` 的 `data.csrf` 对应同一个 `class.csrf`，两个响应都带 `X-Session-Version`。新页面通过公共请求方法管理令牌，手动联调时应在会话重建后重新获取。
+
+## 账号密码接口
+
+| 请求 | 输入 | 成功结果 |
+| --- | --- | --- |
+| GET /api/auth/csrf | 无 | 200，`data.token` 和 `data.header` |
+| POST /api/auth/register | `account`、`displayName`、`password` | 201，账号资料，保留原会话 |
+| POST /api/auth/register-and-login | 同上 | 201，账号资料，重建登录会话。注册页使用此接口 |
+| POST /api/auth/login | `account`、`password` | 200，账号资料，重建登录会话 |
+| GET /api/auth/me | 无 | 200，当前账号资料。未登录返回 401 |
+| POST /api/auth/logout | 无 | 200，`data: true`，销毁会话 |
+
+## GitHub 登录接口
+
+下表路径均以 `/api/auth/github` 开头。发起授权前应退出已登录账号。每个匿名会话只保留一次有效授权流程。扫码和浏览器授权共享绑定关系。状态流转、配置及故障处理见[账号联调](auth.md)。
+
+| 请求 | 输入 | 成功结果 |
+| --- | --- | --- |
+| POST /device/start | 无 | 200，`ticketId`、`verificationUri`、`userCode`、`expiresIn`、`interval`、`status` |
+| POST /device/poll | JSON 字段 `ticketId` | 200，`status` 和 `interval`。仅 `PENDING` 时继续轮询 |
+| POST /device/cancel | JSON 字段 `ticketId` | 200，`data: true`，作废当前扫码票据 |
+| GET /authorize | 浏览器直接访问 | 302，跳转 GitHub。服务端保存一次性 `state` 和 PKCE 校验信息 |
+| GET /callback | GitHub 返回 `state` 以及 `code` 或 `error` | 302，跳转至工作台、首次绑定页或登录页提示 |
+| GET /pending | 无 | 200，`data.login` 为待绑定 GitHub 登录名 |
+| POST /bind | `account`、`password` | 200，验证已有账号、绑定并登录，返回本地账号资料 |
+| POST /register | `account`、`displayName`、`password` | 201，注册、绑定并登录，返回本地账号资料 |
+| POST /cancel | 无 | 200，`data: true`，清除当前会话的授权或待绑定信息 |
+
+`expiresIn` 和 `interval` 的单位均为秒。轮询可能建立登录会话，因此采用 POST。使用请求体传递 `ticketId`，不要将其放入 URL。浏览器 OAuth 跳转用链接打开，公共 `api()` 仅用于同源 JSON 请求。
+
+## 健康检查与本地演示
 
 | 请求 | 成功结果 | 用途 |
 | --- | --- | --- |
@@ -9,9 +44,9 @@
 
 数据库查询失败返回 503 和 `{"code":"DATABASE_UNAVAILABLE","message":"无法读取测试班级，请检查 MySQL、连接配置和建表脚本。"}`。仅启用 local 且未启用 prod 或 production 时提供测试接口。测试查询同时匹配脚本中的班级编号和邀请码，修改邀请码后该条记录不再显示。匹配条件只用于筛选示例数据。正式班级接口按会话逐班校验权限。
 
-## 胡明昊提供的班级接口
+## 班级接口
 
-成功响应包在 `data` 内，错误包含 `code` 和 `message`。除上下文和本地选择样例身份外，均要求有效的会话身份。写请求使用上下文中的 `csrf` 作为 `X-CSRF-TOKEN` 请求头，始终携带同一会话的 Cookie。班级 ID、用户 ID 均为正整数 Long。
+除上下文和本地选择样例身份外，班级接口均要求有效的会话身份。
 
 | HTTP 请求 | 内容与权限 |
 | --- | --- |
@@ -26,7 +61,9 @@
 
 ### 我的班级首页
 
-入口为 `/#classes`。页面先请求 `GET /api/classes/context`，有身份后按会话读取班级、详情和名单。每次切换本地身份后重新获取令牌。首页不依赖诊断接口 `/api/demo/classes`。
+入口为 `/#classes`。首页先读取上下文，登录后读取班级列表，直接用列表中的班级资料展示首个班级，再请求该班名单。切换班级时分别请求详情和名单。成员区的刷新按钮只刷新当前名单，姓名搜索和角色筛选在浏览器完成。
+
+创建班级成功后使用返回的班级资料更新列表。编辑和移除接口返回 `data: true`，页面按已提交的修改更新当前区域。名单刷新失败时保留已有内容。会话失效时清除私有信息，班级权限变化时重新校验访问范围。首页不依赖 `/api/demo/classes`。
 
 ### 本地联调
 
@@ -39,7 +76,7 @@
 
 ### 队友如何接入
 
-- 徐浩航负责登录。注册时沿用 `user_account.id` 与 `display_name`，登录成功后返回 `/#classes`。认证成功后更新会话 ID 并将 Long 型用户编号写入 `session.setAttribute("userId", id)`。退出时销毁会话。服务端的 `CLASS_CREATOR_IDS` 指定有建班资格的用户编号，班内权限单独按 `class_member` 判断。若已有其他会话格式，只需对接 `ClassSession.current()`。登录和班级模块共用会话令牌 `class.csrf`。
+- 注入 `com.example.classmgmt.user.CurrentUser` 获取本地用户 ID。密码登录、注册并登录和 GitHub 登录成功后都会重建会话，存入 Long 类型的 `userId`。退出销毁会话。`CLASS_CREATOR_IDS` 只指定建班资格，班内角色始终由 `class_member` 决定。
 - 魏建宇与鲍建华可以通过构造函数注入 `com.example.classmgmt.classmanage.service.ClassService`。下表中 A 提供的方法均已实现。按邀请码查询返回 `Optional<Preview>`，为空时提示无效。审批通过后在同一事务内调用 `addMember`，重复加入保留原角色。通知接收人由后端使用 `memberIds(classId)` 获取。
 - 每次审核和公告读写都用当前会话身份调用 `isAdmin` 或 `isMember`，避免使用浏览器传入的操作人 ID。移除成员后重新判断。服务之间调用的加人方法不开放为公开 HTTP 接口。
 
@@ -55,7 +92,9 @@
 | A → C、D | `isAdmin(12L, 1L)` 和 `isMember(12L, 1L)` | 都返回 true，管理员也属于本班。针对乙班分别判断 |
 | C → D | `queueNotice(12L, 90L)` | 事务内记录待推送任务，提交后发送，重复事件去重 |
 
-入班、审批、查询公告的联调示例如下。实际请求使用前一步返回的编号。
+### 后续模块的接口草案
+
+入班、审批、公告和推送尚未实现。`queueNotice` 与以下 HTTP 示例供团队约定字段，当前版本不能直接调用。
 
 ```http
 POST /api/applications
@@ -70,10 +109,32 @@ GET /api/notices?classId=12&page=1&size=10
 200 {"data":{"items":[],"total":0}}
 ```
 
-## 全组通用规则
+## 公共前端接入
 
-- 请求和响应使用 UTF-8 JSON。ID 使用数字，MySQL 用 BIGINT，Java 用 Long。错误响应含 code 和 message。参数有误返回 400，无权限返回 403，重复申请返回 409。
-- 建表顺序为用户、班级与成员、申请与推送、公告与回复。当前用户表仅包含测试身份，后续由 B 扩展。各人提交编号 SQL，A 统一排序，用新脚本修正已执行的脚本。
-- 先加载 jQuery 和 /common/api.js，再调用 `api('/api/classes/context')`。写操作格式为 `api('/api/applications', {method:'POST', data:{inviteCode:'A7K29'}})`。对返回的请求使用 .done 和 .fail，页面用 .text() 显示消息。
-- B 负责全组会话和服务端 CSRF 校验。公共请求方法读取名为 _csrf 和 _csrf_header 的 meta 标签，为同源写操作附带已有令牌，默认头为 X-CSRF-TOKEN。
-- 修改接口前在 PR 写明新旧字段和受影响的模块，调用方同步修改后再合并。
+按下面的顺序加载公共资源，给页面的 `body` 添加 `ui-page` 类。需要表单校验或复制功能时再加载 `ui.js`。
+
+```html
+<meta name="_csrf" content="">
+<meta name="_csrf_header" content="X-CSRF-TOKEN">
+<link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+<link rel="stylesheet" href="/common/ui.css">
+<script defer src="/webjars/jquery/3.7.1/jquery.min.js"></script>
+<script defer src="/common/api.js"></script>
+<script defer src="/common/ui.js"></script>
+```
+
+[公共请求方法](../src/main/resources/static/common/api.js) 保留 `api(path, {method, data})`，默认 GET。可使用 `await`、`.done()`、`.fail()` 和 `.always()`。下面的示例仅在管理员主动保存时调用。
+
+```js
+function saveDescription(classId, description) {
+    return api('/api/classes/' + classId, {method: 'PATCH', data: {description}})
+        .done(() => $('#notice').text('班级简介已保存。').prop('hidden', false))
+        .fail(xhr => $('#notice').text(xhr.responseJSON.message).prop('hidden', false));
+}
+```
+
+- 首次写请求按需获取令牌，并发获取共用同一请求。已通过 `api()` 读取班级上下文时直接复用其中的令牌。登录、退出或切换样例身份后清除旧缓存。
+- 仅当 403 带有 `X-CSRF-Invalid: true` 且已有会话版本时，公共模块才刷新令牌。版本一致时最多重试一次。若版本变化，前端返回 401 和 `SESSION_CHANGED`，调用方应停止旧操作并清理私有内容。业务权限不足和网络失败均不会自动重放写请求。
+- [公共样式](../src/main/resources/static/common/ui.css) 提供 `ui-button`、`ui-panel`、`ui-badge`、`ui-table`、`ui-dialog`、`ui-alert`、`ui-empty`、`ui-skeleton` 等类。按区域显示加载和错误状态，使用 `.text()` 展示用户输入及错误消息。
+- 新模块沿用 UTF-8 JSON 约定。参数错误返回 400，未登录返回 401，越权返回 403，业务冲突返回 409。接口变更应在 PR 说明字段和受影响的调用方。
+- 当前 `feature-class` 分支的账号、班级和 GitHub 登录使用 00、01、02、07、08。整组联调还需补齐 03（学号）、04（入班申请与审批）、05（推送记录）、06（公告和回复）。新表或修正使用独立编号脚本，保留已执行的脚本。分支来源与执行顺序见 [README](../README.md)。
