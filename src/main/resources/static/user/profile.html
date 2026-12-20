@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8f7">
+  <meta name="_csrf" content="">
+  <meta name="_csrf_header" content="X-CSRF-TOKEN">
+  <title>我的账号 · 班级人员信息管理系统</title>
+  <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/common/ui.css">
+  <link rel="stylesheet" href="/user/account.css">
+  <script defer src="/webjars/jquery/3.7.1/jquery.min.js"></script>
+  <script defer src="/common/api.js"></script>
+  <script defer src="/common/ui.js"></script>
+  <script defer src="/user/account.js"></script>
+</head>
+<body class="ui-page auth-page">
+  <a class="ui-skip" href="#main">跳到主要内容</a>
+  <header class="ui-header">
+    <nav class="ui-wrap ui-nav" aria-label="主导航">
+      <a class="ui-brand" href="/">
+        <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M7 10Q13 10 17 13V27Q13 24 7 24M29 10Q23 10 19 13V27Q23 24 29 24" fill="white"/></svg>
+        班级人员信息管理系统
+      </a>
+      <a class="ui-link" href="/#classes">返回工作台</a>
+    </nav>
+  </header>
+  <main class="auth" id="main" tabindex="-1">
+    <div class="auth-art" aria-hidden="true"></div>
+    <section class="auth-content" aria-labelledby="title">
+      <h1 class="ui-title" id="title" tabindex="-1">我的账号</h1>
+      <p id="message" class="ui-alert" role="status">正在读取登录状态…</p>
+      <button id="retry" type="button" class="ui-button" hidden>重试</button>
+      <div id="profilePanel" hidden>
+        <p id="detail" class="auth-detail"></p>
+        <section class="security-settings" aria-labelledby="securityTitle">
+          <h2 class="ui-heading" id="securityTitle">账号安全</h2>
+          <div class="ui-bar">
+            <span id="emailState" role="status">正在读取绑定邮箱…</span>
+            <a class="ui-link" id="bindEmail" href="/user/password.html?mode=bind" hidden>绑定邮箱</a>
+          </div>
+          <div class="ui-bar">
+            <span>登录密码</span>
+            <a class="ui-link" id="changePassword" href="/user/password.html?mode=change">修改密码</a>
+          </div>
+        </section>
+        <a class="ui-button ui-primary auth-action" href="/#classes">进入工作台</a>
+        <button id="logout" class="ui-button auth-action" type="button">退出登录</button>
+      </div>
+    </section>
+  </main>
+  <noscript>请启用 JavaScript 后重新加载。</noscript>
+</body>
+</html>

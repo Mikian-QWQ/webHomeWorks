@@ -3,47 +3,84 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8f7">
   <meta name="_csrf" content="">
   <meta name="_csrf_header" content="X-CSRF-TOKEN">
-  <title>我的账号 · 班级工作台</title>
+  <title>登录 · 班级人员信息管理系统</title>
   <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/common/ui.css">
+  <link rel="stylesheet" href="/user/account.css">
   <script defer src="/webjars/jquery/3.7.1/jquery.min.js"></script>
   <script defer src="/common/api.js"></script>
+  <script defer src="/common/ui.js"></script>
+  <script defer src="/vendor/qrcodegen.js"></script>
   <script defer src="/user/account.js"></script>
-  <style>
-    body {background:#eff5f1;color:#143e34;min-height:100vh;display:grid;place-items:center;padding:1rem}
-    main {width:min(100%,26rem);background:white;border-radius:1.25rem;box-shadow:0 16px 60px #18433412;padding:clamp(1.4rem,5vw,2.5rem)}
-    a {color:#216655;text-decoration:none}
-    h1 {font-size:1.65rem;font-weight:700;margin:2rem 0 1.5rem}
-    h1,#detail {overflow-wrap:anywhere}
-    label {display:block;margin:1rem 0 .4rem}
-    .form-control,.btn {padding:.7rem 1rem}
-    .btn-success {background:#216655;border-color:#216655}
-    .form-control:focus {border-color:#216655;box-shadow:0 0 0 .2rem #21665520}
-  </style>
 </head>
-<body>
-<main>
-  <a href="/">← 班级工作台</a>
-  <h1 id="title">我的账号</h1>
-  <p id="message" role="status">正在读取登录状态…</p>
-  <form hidden method="post">
-    <div id="nameBox" hidden>
-      <label for="name">显示名称</label>
-      <input class="form-control" id="name" name="displayName" autocomplete="nickname" maxlength="50">
-    </div>
-    <label for="account">账号</label>
-    <input class="form-control" id="account" name="account" autocomplete="username" required pattern="[A-Za-z0-9_]{3,32}" placeholder="3–32 位字母、数字或下划线">
-    <label for="password">密码</label>
-    <input class="form-control" type="password" id="password" name="password" autocomplete="current-password" required minlength="8" maxlength="72" placeholder="至少 8 位">
-    <button id="submit" class="btn btn-success w-100 mt-4"></button>
-    <a class="d-block text-center mt-3" id="switchMode" href="#register"></a>
-  </form>
-  <section hidden>
-    <p class="text-secondary" id="detail"></p>
-    <a class="btn btn-success w-100 my-3" href="/">进入工作台</a>
-    <button class="btn btn-outline-secondary w-100" id="logout">退出登录</button>
-  </section>
-</main>
+<body class="ui-page auth-page">
+  <a class="ui-skip" href="#main">跳到主要内容</a>
+  <header class="ui-header">
+    <nav class="ui-wrap ui-nav" aria-label="主导航">
+      <a class="ui-brand" href="/">
+        <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M7 10Q13 10 17 13V27Q13 24 7 24M29 10Q23 10 19 13V27Q23 24 29 24" fill="white"/></svg>
+        班级人员信息管理系统
+      </a>
+      <a class="ui-link" href="/#classes">返回工作台</a>
+    </nav>
+  </header>
+  <main class="auth" id="main" tabindex="-1">
+    <div class="auth-art" aria-hidden="true"></div>
+    <section class="auth-content" aria-labelledby="title">
+      <h1 class="ui-title" id="title" tabindex="-1">我的账号</h1>
+      <p id="message" class="ui-alert" role="status">正在读取登录状态…</p>
+      <button id="retry" type="button" class="ui-button" hidden>重试</button>
+      <nav class="auth-modes" aria-label="登录方式" hidden>
+        <a href="#login" id="loginLink">账号登录</a>
+        <a href="#github" id="scanLink" translate="no">GitHub 扫码</a>
+      </nav>
+      <p class="bind-info" hidden>已授权 GitHub 账号 <strong id="githubName" translate="no"></strong>，请关联本地账号。</p>
+      <form id="credentials" hidden method="post" novalidate>
+      <div class="ui-field" id="nameBox" hidden>
+        <label for="name">显示名称</label>
+        <small id="nameCount" class="ui-count"></small>
+        <input class="ui-control" id="name" name="displayName" aria-describedby="nameCount nameError" autocomplete="nickname" maxlength="50" required>
+        <span class="ui-error" id="nameError" aria-live="polite"></span>
+      </div>
+      <div class="ui-field">
+        <label for="account">账号</label>
+        <small id="accountCount" class="ui-count"></small>
+        <input class="ui-control" id="account" name="account" aria-describedby="accountCount accountError" autocomplete="username" spellcheck="false" autocapitalize="none" required placeholder="3–32 位字母、数字或下划线…">
+        <span class="ui-error" id="accountError" aria-live="polite"></span>
+      </div>
+      <div class="ui-field">
+        <label for="password">密码</label>
+        <small id="passwordCount" class="ui-count"></small>
+        <input class="ui-control" id="password" name="password" aria-describedby="passwordCount passwordError" type="password" autocomplete="current-password" required placeholder="至少 8 位…">
+        <span class="ui-error" id="passwordError" aria-live="polite"></span>
+      </div>
+        <a id="forgot" class="ui-link forgot" href="/user/password.html">忘记密码？</a>
+        <button id="submit" type="submit" class="ui-button ui-primary auth-action">登录</button>
+        <a id="switchMode" class="ui-link auth-action" href="#register">注册账号</a>
+      </form>
+      <section id="scan" aria-label="GitHub 扫码登录" hidden>
+        <div class="ui-qr" id="device" hidden>
+          <canvas id="qr" width="222" height="222" aria-label="GitHub 验证页面二维码" role="img"></canvas>
+          <div>
+            <p>用手机扫码，在 GitHub 输入下方验证码并确认授权。</p>
+            <div class="device-code">
+              <code id="userCode" class="ui-code" translate="no"></code>
+              <button id="copyCode" type="button" class="ui-button">复制</button>
+            </div>
+            <span id="copyStatus" role="status"></span>
+            <a class="ui-link" id="verification" target="_blank" rel="noopener noreferrer">打开验证页面</a>
+          </div>
+        </div>
+        <p class="scan-time"><span id="scanStatus" role="status"></span> <span id="countdown" role="timer"></span></p>
+        <button id="restart" class="ui-button auth-action" type="button" hidden>重新获取二维码</button>
+        <a class="ui-link auth-action" href="/api/auth/github/authorize" id="oauth">在当前浏览器使用 GitHub 授权</a>
+      </section>
+      <a class="ui-link auth-action" href="#login" id="cancelBind" hidden>取消绑定，返回账号登录</a>
+    </section>
+  </main>
+  <noscript>请启用 JavaScript 后重新加载。</noscript>
 </body>
 </html>
