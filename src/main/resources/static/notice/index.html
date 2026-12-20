@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="_csrf" content="">
+  <title>班级公告 · 班级人员信息管理系统</title>
+  <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/class/home.css">
+  <link rel="stylesheet" href="notice.css">
+  <script defer src="/webjars/jquery/3.7.1/jquery.min.js"></script>
+  <script defer src="/common/api.js"></script>
+  <script defer src="notice.js"></script>
+</head>
+<body>
+<header>
+  <nav class="wrap d-flex align-items-center" aria-label="主导航">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 36 36" width="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#216655"/><path d="M7 10Q13 10 17 13V27Q13 24 7 24M29 10Q23 10 19 13V27Q23 24 29 24" fill="#fff"/></svg>
+      班级人员信息管理系统
+    </a>
+    <a href="/#classes">我的班级</a>
+    <a href="/user/login.html" id="profile" hidden>我的账号</a>
+    <button type="button" id="logout" hidden>退出登录</button>
+  </nav>
+</header>
+<main class="wrap">
+  <div class="hero">
+    <h1>班级公告</h1>
+    <p><span id="who">正在确认身份…</span></p>
+  </div>
+  <div id="loading" role="status">正在加载公告…</div>
+  <div id="failure" role="alert" hidden><p id="reason"></p><button id="retry">重新加载</button></div>
+  <section class="panel welcome" id="welcome" hidden>
+    <h2>登录后查看班级公告</h2>
+    <div class="links"><a class="quiet" href="/user/login.html#register">注册账号</a>
+      <a class="primary" href="/user/login.html">登录</a></div>
+  </section>
+  <div id="workspace" hidden>
+    <div class="toolbar">
+      <select id="classroom" class="form-select" aria-label="选择班级"></select>
+      <select id="viewer" class="form-select" aria-label="本地测试身份" hidden></select>
+      <button type="button" id="refresh">刷新公告</button>
+      <button class="primary" id="compose" hidden><span aria-hidden="true">＋</span> 发布公告</button>
+    </div>
+    <p id="feedback" role="status"></p>
+    <div class="board">
+      <aside aria-label="公告列表">
+        <div class="filters">
+          <button id="all" aria-pressed="true">全部公告</button>
+          <button id="unread" aria-pressed="false">未读 <span id="count"></span></button>
+        </div>
+        <div id="items"></div>
+        <div id="pages" hidden><button id="prev">上一页</button><small id="page"></small><button id="next">下一页</button></div>
+      </aside>
+      <section aria-label="公告详情" id="reader">
+        <div id="empty" hidden></div>
+        <div id="detail" hidden>
+          <h2 id="heading" tabindex="-1"></h2>
+          <div class="byline"><span id="author"></span><time id="published"></time></div>
+          <p id="content"></p>
+          <h3>班级回复 <span id="total"></span></h3>
+          <div id="replies" aria-live="polite"></div>
+          <form id="respond">
+            <textarea aria-label="回复内容" class="form-control" id="comment" rows="2" maxlength="300" required placeholder="写下你的回复…"></textarea>
+            <div class="actions"><small id="length"></small><button class="primary">发送回复</button></div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+  </div>
+  <dialog aria-labelledby="form-title">
+    <form id="publish">
+      <h2 id="form-title">发布公告</h2>
+      <p id="destination"></p>
+      <p id="publishError" role="alert"></p>
+      <label for="title">公告标题</label>
+      <input id="title" class="form-control" required maxlength="50" placeholder="用一句话说明主题" autofocus>
+      <label for="body">公告正文</label>
+      <textarea id="body" class="form-control" rows="7" required maxlength="2000" placeholder="填写具体安排和注意事项"></textarea>
+      <div class="actions">
+        <button type="button" id="cancel">取消</button>
+        <button class="primary">确认发布</button>
+      </div>
+    </form>
+  </dialog>
+</main>
+</body>
+</html>
