@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f8f7">
+  <meta name="_csrf" content="">
+  <meta name="_csrf_header" content="X-CSRF-TOKEN">
+  <title>加入班级 · 班级人员信息管理系统</title>
+  <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/common/ui.css">
+  <link rel="stylesheet" href="/class/home.css">
+  <link rel="stylesheet" href="/application/app.css">
+  <script defer src="/webjars/jquery/3.7.1/jquery.min.js"></script>
+  <script defer src="/common/api.js"></script>
+  <script defer src="/common/session.js"></script>
+  <script defer src="/application/join.js"></script>
+</head>
+<body class="ui-page application-page">
+<a class="ui-skip" href="#main">跳到主要内容</a>
+<header class="ui-header">
+  <nav class="ui-wrap ui-nav" aria-label="主导航">
+    <a class="ui-brand" href="/">
+      <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M7 10Q13 10 17 13V27Q13 24 7 24M29 10Q23 10 19 13V27Q23 24 29 24" fill="white"/></svg>
+      班级人员信息管理系统
+    </a>
+    <div class="modules">
+      <a class="module" href="/#classes">我的班级</a>
+      <a class="module" aria-current="page" href="/application/join.html">加入班级</a>
+      <a class="module" href="/application/audit.html">审批</a>
+      <a class="module" href="/message/messages.html">消息记录</a>
+      <button class="module" type="button" disabled>公告<small>即将上线</small></button>
+    </div>
+    <div class="app-user">
+      <label class="app-identity" hidden>测试身份 <select id="identity" class="ui-control"></select></label>
+      <span id="account"></span>
+    </div>
+  </nav>
+</header>
+<main class="ui-wrap app-main" id="main" tabindex="-1">
+  <div class="app-head">
+    <div>
+      <h1 class="ui-title">加入班级</h1>
+      <p>输入班级邀请码，确认班名无误后提交申请，等待管理员审批。</p>
+    </div>
+    <a class="ui-link" href="/">返回工作台</a>
+  </div>
+  <div id="notice" class="ui-alert" role="status" hidden></div>
+  <div id="loginHint" class="ui-panel ui-empty" hidden>请先<a class="ui-link" href="/user/login.html">登录</a>后使用；本地演示可在右上角切换测试身份。</div>
+  <div id="joinArea" hidden>
+    <section class="ui-panel" aria-labelledby="join-title">
+      <h2 id="join-title" class="ui-heading">输入邀请码</h2>
+      <p class="app-muted">先查询班级名称，确认无误后再提交申请。</p>
+      <form id="previewForm" class="app-inline-form">
+        <label class="app-field" for="inviteCode">邀请码
+          <input id="inviteCode" class="ui-control" maxlength="32" autocomplete="off" placeholder="例如 A7K29">
+        </label>
+        <button id="previewBtn" class="ui-button ui-primary" type="submit">查询班级</button>
+      </form>
+      <div id="previewBox" class="app-preview" hidden>
+        <div class="ui-bar"><h3>将加入：<span id="previewName"></span></h3></div>
+        <p class="app-muted">确认班级无误后提交，管理员审核通过即可查看班级内容。</p>
+        <button id="submitBtn" class="ui-button ui-primary" type="button">提交入班申请</button>
+      </div>
+    </section>
+    <section class="ui-panel" aria-labelledby="mine-title">
+      <div class="ui-bar">
+        <h2 id="mine-title" class="ui-heading">我的申请</h2>
+        <button id="reloadMine" class="ui-button" type="button">刷新</button>
+      </div>
+      <div id="mineList"><div class="ui-empty">正在加载…</div></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

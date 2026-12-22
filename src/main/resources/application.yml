@@ -1,5 +1,14 @@
 classes:
   creator-ids: ${CLASS_CREATOR_IDS:}
+push:
+  channel: ${PUSH_CHANNEL:SIMULATED}
+  max-attempts: ${PUSH_MAX_ATTEMPTS:3}
+  retry-delay-seconds: ${PUSH_RETRY_DELAY_SECONDS:60}
+  retry-initial-delay-ms: ${PUSH_RETRY_INITIAL_DELAY_MS:60000}
+  retry-interval-ms: ${PUSH_RETRY_INTERVAL_MS:60000}
+  allowed-recipient-ids: ${PUSH_ALLOWED_RECIPIENT_IDS:}
+  wecom:
+    webhook-url: ${PUSH_WECOM_WEBHOOK_URL:}
 server:
   servlet:
     session:
