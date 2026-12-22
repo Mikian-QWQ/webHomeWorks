@@ -19,7 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 /** Short-lived, single-instance challenges. No codes are written to logs or the database. */
 @Service
 class EmailCodes {
-    enum Purpose { BIND, RESET }
+    enum Purpose { BIND, UNBIND, RESET }
     private record Target(String email, Purpose purpose) {}
     record Owner(long userId, String version) {}
     private record Challenge(Purpose purpose, Owner owner, byte[] digest, Instant sent, int tries) {}
@@ -85,7 +85,7 @@ class EmailCodes {
         String code = String.format(Locale.ROOT, "%06d", random.nextInt(1_000_000));
         var challenge = new Challenge(purpose, owner, digest(email, code), clock.instant(), 5);
         reserve(email, ip, challenge);
-        if (purpose == Purpose.BIND) {
+        if (purpose != Purpose.RESET) {
             if (!deliver(email, code, challenge))
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "验证码发送失败，请稍后重试或联系管理员检查 QQ 邮箱。");
             return;
@@ -104,7 +104,11 @@ class EmailCodes {
 
     private boolean deliver(String email, String code, Challenge challenge) {
         var mail = new SimpleMailMessage();
-        String action = challenge.purpose() == Purpose.BIND ? "绑定邮箱" : "重置密码";
+        String action = switch (challenge.purpose()) {
+            case BIND -> "绑定邮箱";
+            case UNBIND -> "解除邮箱绑定";
+            case RESET -> "重置密码";
+        };
         mail.setFrom(sender.getUsername());
         mail.setTo(email);
         mail.setSubject("班级人员信息管理系统 · " + action);
@@ -124,6 +128,13 @@ class EmailCodes {
         // Keep the cooldown, even on SMTP failure. Never disable a newer delivery.
         codes.computeIfPresent(target, (k, current) -> current.digest() == c.digest()
                 ? new Challenge(c.purpose(), c.owner(), c.digest(), c.sent(), 0) : current);
+    }
+
+    synchronized void revokeForAddress(String email) {
+        for (Purpose purpose : Purpose.values()) {
+            Challenge challenge = codes.get(new Target(email, purpose));
+            if (challenge != null) invalidate(email, challenge);
+        }
     }
 
     synchronized void consume(String email, String code, Purpose purpose, Owner owner) {

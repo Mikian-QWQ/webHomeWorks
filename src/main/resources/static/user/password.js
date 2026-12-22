@@ -1,8 +1,10 @@
 (() => {
     const requested = new URLSearchParams(location.search).get('mode');
-    const mode = ['bind', 'change'].includes(requested) ? requested : 'reset';
+    const mode = ['bind', 'change', 'unbind'].includes(requested) ? requested : 'reset';
+    const unbinding = mode === 'unbind';
     const binding = mode === 'bind';
     const [title, description, path, destination] = {
+        unbind: ['解绑邮箱', '解绑后，重新绑定邮箱前将无法通过邮件找回密码。', 'email/unbind', 'profile.html#unbound'],
         bind: ['绑定邮箱', '输入当前登录密码，验证你能收信的邮箱。绑定后可用它找回密码。', 'email/bind', 'profile.html#verified'],
         change: ['修改密码', '新密码至少 8 位，最多 72 字节。修改后所有设备都需要重新登录。', 'password/change', 'login.html#changed'],
         reset: ['重置密码', '请使用在“我的账号”中验证过的邮箱。新密码至少 8 位，最多 72 字节。', 'password/reset', 'login.html#reset']
@@ -30,7 +32,16 @@
         $(this).prop('hidden', hide).find('input,button').prop('disabled', hide);
     });
     fields.reset();
-    form.prop('hidden', false);
+    if (unbinding) {
+        api('/api/auth/email').done(({data}) => {
+            if (!data.bound) return location.replace('profile.html');
+            $('#instructions').text('请输入当前密码，并查收发往 ' + data.masked + ' 的验证码。' + description);
+            form.prop('hidden', false);
+        }).fail(e => {
+            if (e.status === 401) return location.replace('login.html');
+            $('#title').text('无法读取绑定邮箱，请刷新后重试。');
+        });
+    } else form.prop('hidden', false);
     $('#newPassword').on('input', () => {
         if ($('#confirmPassword').val()) $('#confirmPassword').trigger('input');
     });
@@ -58,7 +69,8 @@
         if (sending) delete data.newPassword;
         else if (data.mailCode) data.code = data.mailCode;
         delete data.mailCode;
-        const url = sending ? (binding ? 'email/code' : 'password/code') : path;
+        const codePath = {bind: 'email/code', unbind: 'email/unbind/code', reset: 'password/code'};
+        const url = sending ? codePath[mode] : path;
         busy = true;
         message('');
         const button = sending ? send : save;
@@ -70,7 +82,7 @@
                 location.replace(destination);
                 return;
             }
-            message(binding ? '验证码已发送，5 分钟内有效。' : '如果邮箱已绑定，请查收验证码。验证码 5 分钟内有效。');
+            message(binding || unbinding ? '验证码已发送，5 分钟内有效。' : '如果邮箱已绑定，请查收验证码。验证码 5 分钟内有效。');
             $('#mailCode').val('').trigger('focus');
         } catch (e) {
             if (e.status === 401) return location.replace('login.html');

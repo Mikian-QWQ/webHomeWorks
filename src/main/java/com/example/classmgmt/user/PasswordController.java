@@ -7,6 +7,7 @@ import org.springframework.dao.*;
 import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -86,6 +87,32 @@ class PasswordController {
         return Map.of("data", true);
     }
 
+    private String boundAddress(long id) {
+        return db.query("SELECT email FROM account_email WHERE user_id=?",
+                (rs, i) -> rs.getString(1), id).stream().findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "当前账号没有绑定邮箱。"));
+    }
+
+    @PostMapping("/email/unbind/code")
+    Map<String,Boolean> sendUnbind(@RequestBody Input input, HttpServletRequest request) {
+        Owner owner = authenticated(input);
+        codes.send(boundAddress(owner.userId()), request.getRemoteAddr(), Purpose.UNBIND, owner);
+        return Map.of("data", true);
+    }
+
+    @Transactional
+    @PostMapping("/email/unbind")
+    public Map<String,Boolean> unbind(@RequestBody Input input) {
+        long id = current.currentUserId();
+        String email = db.query("SELECT email FROM account_email WHERE user_id=? FOR UPDATE",
+                (rs, i) -> rs.getString(1), id).stream().findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "当前账号没有绑定邮箱。"));
+        codes.consume(email, input.code(), Purpose.UNBIND, authenticated(input));
+        db.update("DELETE FROM account_email WHERE user_id=? AND email=?", id, email);
+        codes.revokeForAddress(email);
+        return Map.of("data", true);
+    }
+
     private Long userFor(String address) {
         return db.query("SELECT user_id FROM account_email WHERE email=?",
                 (rs, i) -> rs.getLong(1), address).stream().findFirst().orElse(null);
@@ -100,11 +127,14 @@ class PasswordController {
         return Map.of("data", true);
     }
 
+    @Transactional
     @PostMapping("/password/reset")
-    Map<String,Boolean> reset(@RequestBody Input input) {
+    public Map<String,Boolean> reset(@RequestBody Input input) {
         String email = input.address();
         accounts.validatePassword(input.newPassword());
-        Long id = userFor(email);
+        // Serialize password recovery with removal of the same binding.
+        Long id = db.query("SELECT user_id FROM account_email WHERE email=? FOR UPDATE",
+                (rs, i) -> rs.getLong(1), email).stream().findFirst().orElse(null);
         String hash = id == null ? null : accounts.passwordHash(id);
         codes.consume(email, input.code(), Purpose.RESET, id == null ? null : new Owner(id, AccountService.version(hash)));
         accounts.replacePassword(id, hash, input.newPassword());
