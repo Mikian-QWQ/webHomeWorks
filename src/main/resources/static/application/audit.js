@@ -12,7 +12,7 @@
     const formatTime = value => value ? new Date(value).toLocaleString('zh-CN', {hour12: false}) : '—';
 
     function notify(message, error = false) {
-        $('#notice').toggleClass('error', error).text(message || '').prop('hidden', !message);
+        $('#notice').toggleClass('ui-alert-error', error).text(message || '').prop('hidden', !message);
     }
 
     function setBusy(value) {
@@ -70,7 +70,7 @@
         if (!currentClassId) return;
         setBusy(true);
         const body = $('#applications').empty()
-            .append($('<tr>').append($('<td colspan="7" class="empty">').text('正在加载…')));
+            .append($('<tr>').append($('<td colspan="7" class="ui-empty">').text('正在加载…')));
         try {
             const query = new URLSearchParams({classId: currentClassId, page: page, size: size});
             if (status) query.set('status', status);
@@ -79,7 +79,7 @@
             renderRows(data.items || []);
             renderPager(data);
         } catch (error) {
-            body.empty().append($('<tr>').append($('<td colspan="7" class="empty">')
+            body.empty().append($('<tr>').append($('<td colspan="7" class="ui-empty">')
                 .text(error.responseJSON?.message || '申请加载失败，请刷新重试。')));
             $('#pagerInfo').text('');
             $('#prevPage, #nextPage').prop('disabled', true);
@@ -91,7 +91,7 @@
     function renderRows(items) {
         const body = $('#applications').empty();
         if (!items.length) {
-            body.append($('<tr>').append($('<td colspan="7" class="empty">').text('没有符合条件的申请。')));
+            body.append($('<tr>').append($('<td colspan="7" class="ui-empty">').text('没有符合条件的申请。')));
             return;
         }
         for (const item of items) {
@@ -107,9 +107,9 @@
             const cell = $('<td>').appendTo(row);
             if (item.status === 'PENDING') {
                 const actions = $('<div class="action-buttons">').appendTo(cell);
-                $('<button type="button" class="btn btn-sm btn-success action-btn">').text('通过')
+                $('<button type="button" class="ui-button ui-primary action-btn">').text('通过')
                     .on('click', () => openDecision(item, 'APPROVED')).appendTo(actions);
-                $('<button type="button" class="btn btn-sm btn-outline-danger action-btn">').text('拒绝')
+                $('<button type="button" class="ui-button app-reject action-btn">').text('拒绝')
                     .on('click', () => openDecision(item, 'REJECTED')).appendTo(actions);
             } else {
                 cell.text('—');
@@ -133,8 +133,8 @@
         $('#reasonLabel').text(approved ? '审核备注（选填）' : '拒绝原因（必填）');
         $('#reason').val('').attr('placeholder', approved ? '可填写审核备注' : '请说明拒绝原因，便于申请人理解');
         $('#dialogError').text('');
-        $('#confirmDecision').removeClass('btn-success btn-danger')
-            .addClass(approved ? 'btn-success' : 'btn-danger')
+        $('#confirmDecision').removeClass('ui-primary ui-danger')
+            .addClass(approved ? 'ui-primary' : 'ui-danger')
             .text(approved ? '确认通过' : '确认拒绝');
         $('#decisionDialog')[0].showModal();
         $('#reason').trigger('focus');

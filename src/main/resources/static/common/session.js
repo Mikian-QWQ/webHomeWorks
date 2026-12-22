@@ -28,11 +28,14 @@
 
     function identitySelect(selector, onChange) {
         const select = $(selector);
+        const holder = select.closest('label');
         if (!context || !context.samples || !context.samples.length) {
             select.prop('hidden', true);
+            holder.prop('hidden', true);
             return;
         }
         select.empty().prop('hidden', false);
+        holder.prop('hidden', false);
         for (const item of context.samples) select.append(new Option(item.displayName, item.id));
         if (context.user) select.val(context.user.id);
         select.on('change', async function () {

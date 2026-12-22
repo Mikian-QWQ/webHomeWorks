@@ -5,7 +5,7 @@
     const formatTime = value => value ? new Date(value).toLocaleString('zh-CN', {hour12: false}) : '—';
 
     function notify(message, error = false) {
-        $('#notice').toggleClass('error', error).text(message || '').prop('hidden', !message);
+        $('#notice').toggleClass('ui-alert-error', error).text(message || '').prop('hidden', !message);
     }
 
     function setBusy(value) {
@@ -26,17 +26,17 @@
     }
 
     async function loadMine() {
-        const list = $('#mineList').empty().append($('<div class="empty">').text('正在加载…'));
+        const list = $('#mineList').empty().append($('<div class="ui-empty">').text('正在加载…'));
         try {
             const {data} = await api('/api/applications/mine');
             list.empty();
             if (!data.length) {
-                list.append($('<div class="empty">').text('还没有申请记录。输入邀请码提交第一条申请。'));
+                list.append($('<div class="ui-empty">').text('还没有申请记录。输入邀请码提交第一条申请。'));
                 return;
             }
             for (const item of data) {
                 const box = $('<div class="mine-item">');
-                const head = $('<div class="d-flex align-items-center justify-content-between gap-2">').appendTo(box);
+                const head = $('<div class="ui-bar">').appendTo(box);
                 $('<h3>').text(item.className).appendTo(head);
                 $('<span>').addClass('badge-status status-' + item.status)
                     .text(statusText[item.status] || item.status).appendTo(head);
@@ -51,7 +51,7 @@
                 list.append(box);
             }
         } catch (error) {
-            list.empty().append($('<div class="empty">').text(
+            list.empty().append($('<div class="ui-empty">').text(
                 error.responseJSON?.message || '申请记录加载失败，请刷新重试。'));
         }
     }

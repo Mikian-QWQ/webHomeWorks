@@ -12,7 +12,7 @@
     const formatTime = value => value ? new Date(value).toLocaleString('zh-CN', {hour12: false}) : '—';
 
     function notify(message, error = false) {
-        $('#notice').toggleClass('error', error).text(message || '').prop('hidden', !message);
+        $('#notice').toggleClass('ui-alert-error', error).text(message || '').prop('hidden', !message);
     }
 
     function setBusy(value) {
@@ -43,17 +43,17 @@
     }
 
     async function loadMine() {
-        const list = $('#mineList').empty().append($('<div class="empty">').text('正在加载…'));
+        const list = $('#mineList').empty().append($('<div class="ui-empty">').text('正在加载…'));
         try {
             const {data} = await api('/api/messages/mine?page=1&size=' + PAGE_SIZE);
             list.empty();
             if (!data.items.length) {
-                list.append($('<div class="empty">').text('还没有消息记录。审核结果或班级公告提醒会出现在这里。'));
+                list.append($('<div class="ui-empty">').text('还没有消息记录。审核结果或班级公告提醒会出现在这里。'));
                 return;
             }
             for (const item of data.items) {
                 const box = $('<div class="mine-item">');
-                const head = $('<div class="d-flex align-items-center justify-content-between gap-2">').appendTo(box);
+                const head = $('<div class="ui-bar">').appendTo(box);
                 $('<h3>').text(item.title).appendTo(head);
                 $('<span>').addClass('badge-status status-' + item.status)
                     .text(statusText[item.status] || item.status).appendTo(head);
@@ -68,7 +68,7 @@
                 list.append($('<div class="muted">').text('共 ' + data.total + ' 条，仅显示最近 ' + PAGE_SIZE + ' 条。'));
             }
         } catch (error) {
-            list.empty().append($('<div class="empty">').text(
+            list.empty().append($('<div class="ui-empty">').text(
                 error.responseJSON?.message || '消息加载失败，请刷新重试。'));
         }
     }
@@ -95,13 +95,13 @@
     async function loadClassMessages() {
         if (!currentClassId) return;
         const body = $('#classMessages').empty()
-            .append($('<tr>').append($('<td colspan="7" class="empty">').text('正在加载…')));
+            .append($('<tr>').append($('<td colspan="7" class="ui-empty">').text('正在加载…')));
         try {
             const {data} = await api('/api/messages?classId=' + currentClassId + '&page=1&size=' + PAGE_SIZE);
             $('#classMeta').text('共 ' + data.total + ' 条，仅显示最近 ' + PAGE_SIZE + ' 条。');
             body.empty();
             if (!data.items.length) {
-                body.append($('<tr>').append($('<td colspan="7" class="empty">').text('本班还没有推送记录。')));
+                body.append($('<tr>').append($('<td colspan="7" class="ui-empty">').text('本班还没有推送记录。')));
                 return;
             }
             for (const item of data.items) {
@@ -119,7 +119,7 @@
             }
         } catch (error) {
             $('#classMeta').text('');
-            body.empty().append($('<tr>').append($('<td colspan="7" class="empty">')
+            body.empty().append($('<tr>').append($('<td colspan="7" class="ui-empty">')
                 .text(error.responseJSON?.message || '班级推送记录加载失败，请刷新重试。')));
         }
     }
