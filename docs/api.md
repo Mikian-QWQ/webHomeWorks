@@ -95,9 +95,42 @@
 - 魏建宇与鲍建华可以通过构造函数注入 `com.example.classmgmt.classmanage.service.ClassService`。下表中 A 提供的方法均已实现。按邀请码查询返回 `Optional<Preview>`，为空时提示无效。审批通过后在同一事务内调用 `addMember`，重复加入保留原角色。通知接收人由后端使用 `memberIds(classId)` 获取。
 - 每次审核和公告读写都用当前会话身份调用 `isAdmin` 或 `isMember`，避免使用浏览器传入的操作人 ID。移除成员后重新判断。服务之间调用的加人方法不开放为公开 HTTP 接口。
 
+## 魏建宇提供的入班与消息接口
+
+页面入口：入班申请 `/application/join.html`，管理员审核 `/application/audit.html`，消息记录 `/message/messages.html`。身份取自 B 登录后的会话（`ClassSession.currentUserId()` 或 `CurrentUser.currentUserId()`），写请求携带 `X-CSRF-TOKEN`。错误体为 `{code,message}`；参数错误返回 400，未登录 401，无班级权限 403，重复申请或重复审核 409。
+
+| HTTP 请求 | 内容与权限 |
+| --- | --- |
+| GET /api/applications/preview?inviteCode=A7K29 | 登录后按邀请码查询，只返回 `id`、`name` 供确认 |
+| POST /api/applications | 当前用户提交申请，`{"inviteCode":"A7K29"}`。201 返回 `id`、`classId`、`className`、`status`、`createdAt` |
+| GET /api/applications/mine | 当前用户的全部申请记录，含拒绝原因和审核时间 |
+| GET /api/applications?classId=12&status=PENDING&page=1&size=20 | 本班管理员查看申请；`status` 可省略。返回 `{items,total,page,size}` |
+| PATCH /api/applications/{id} | 本班管理员审核，`{"decision":"APPROVED","reason":"可选备注"}` 或 `{"decision":"REJECTED","reason":"拒绝原因"}`。拒绝时原因必填。同一结果重复提交幂等返回当前记录，已审核为其他结果返回 409 |
+| GET /api/messages/mine?page=1&size=20 | 当前用户的推送记录，返回 `{items,total,page,size}` |
+| GET /api/messages?classId=12&page=1&size=20 | 本班管理员查看本班推送任务、尝试次数、回执和错误 |
+
+业务错误码：`INVALID_INVITE_CODE`、`INVALID_DECISION`、`INVALID_STATUS`、`INVALID_INPUT`、`REASON_REQUIRED` 对应 400；`ALREADY_MEMBER`、`PENDING_EXISTS`、`ALREADY_REVIEWED` 对应 409；`NOT_CLASS_ADMIN` 对应 403；`APPLICATION_NOT_FOUND` 对应 404。
+
+审核通过时，申请状态改为 APPROVED、调用 A 的 `addMember(classId, applicantId)`、写入一条 `APPLICATION_RESULT` 推送任务三步在同一个事务内完成。推送任务使用 `afterCommit` 回调发送，因此渠道故障不会回滚审核；结果未知时任务标记为 UNKNOWN，不自动重发。重复点击通过不会重复加人，也不会重复创建推送任务。
+
+### 给鲍建华的公告提醒调用
+
+`PushService` 提供以下方法，入参均为 Long / String：
+
+```java
+// 公告保存事务内调用，在事务提交后发送；同一公告、收件人、渠道只建一条任务
+pushService.queueNotice(classId, noticeId, title, content);
+// 不传标题和正文时使用默认提醒文案
+pushService.queueNotice(classId, noticeId);
+```
+
+收件人由 `ClassService.memberIds(classId)` 在调用时确定，只包含当时在班成员。去重键为 `NOTICE:{noticeId}:{recipientId}:{channel}`；审核结果去重键为 `APPLICATION_RESULT:{applicationId}:{recipientId}:{channel}`。配置真实渠道 `PUSH_CHANNEL=WECOM` 时，可用 `PUSH_ALLOWED_RECIPIENT_IDS` 限定测试收件人，不在名单中的成员不会创建任务。
+
+推送状态：`PENDING`（待发送）、`SENDING`（发送中）、`RETRY`（明确失败，等待重试）、`ACCEPTED`（渠道受理）、`FAILED`（达到最大尝试次数）、`UNKNOWN`（结果未知，需要核对回执）。默认渠道 `SIMULATED` 只写日志和回执，用于开发与课堂演示，不能作为真实微信或短信送达的证明。
+
 ## 全组服务约定
 
-下表供各模块编写和联调 Java 服务，示例 ID 沿用本地测试记录。登录已接入，审批、公告业务由各模块实现。
+下表供各模块编写和联调 Java 服务，示例 ID 沿用本地测试记录。登录、审批与推送已实现，公告由 D 模块接入。
 
 | 提供方 | 调用方式 | 预期行为与例子 |
 | --- | --- | --- |
