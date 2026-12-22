@@ -1,6 +1,7 @@
 package com.example.classmgmt;
 
 import com.example.classmgmt.classmanage.service.ClassService;
+import com.example.classmgmt.message.service.PushService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -17,13 +18,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     "spring.datasource.url=jdbc:h2:mem:notice_login;MODE=MySQL",
     "spring.datasource.username=sa", "spring.datasource.password=",
     "spring.sql.init.mode=always", "classes.creator-ids=1",
-    "spring.sql.init.schema-locations=file:database/01_user.sql,file:database/02_class.sql,file:database/06_notice.sql,file:database/07_user_auth.sql"
+    "push.channel=SIMULATED", "push.retry-initial-delay-ms=3600000",
+    "spring.sql.init.schema-locations=file:database/01_user.sql,file:database/02_class.sql,"
+        + "file:database/07_user_auth.sql,file:database/03_student_no.sql,file:database/04_application.sql,"
+        + "file:database/05_push.sql,file:database/06_notice.sql,file:database/08_third_party_auth.sql,file:database/09_account_email.sql"
 })
 @AutoConfigureMockMvc
 class NoticeLoginTests {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired ClassService classes;
+    @Autowired PushService pushes;
     private static final String TOKEN = "X-CSRF-TOKEN";
 
     private record Login(MockHttpSession session, long id, String csrf) {}
@@ -50,20 +55,42 @@ class NoticeLoginTests {
     }
 
     @Test
-    void registeredUsersPublishJoinReadReplyAndLoseAccess() throws Exception {
+    void registeredUsersJoinReceiveNoticeReadReplyAndLoseAccess() throws Exception {
         var admin = register("class_owner", "班长");
         var student = register("class_member", "同学");
-        long classId = id(mvc.perform(post("/api/classes").session(admin.session()).header(TOKEN,admin.csrf())
-            .contentType("application/json").content("{\"name\":\"课程班\"}")).andExpect(status().isCreated()));
+        var created = mvc.perform(post("/api/classes").session(admin.session()).header(TOKEN,admin.csrf())
+            .contentType("application/json").content("{\"name\":\"课程班\"}")).andExpect(status().isCreated());
+        long classId = id(created);
+        String invite = json.readTree(created.andReturn().getResponse().getContentAsByteArray())
+            .at("/data/inviteCode").asText();
         String list = "/api/notices?classId=" + classId;
+        long applicationId = id(mvc.perform(post("/api/applications").session(student.session())
+            .header(TOKEN,student.csrf()).contentType("application/json")
+            .content(json.writeValueAsString(Map.of("inviteCode", invite))))
+            .andExpect(status().isCreated()).andExpect(jsonPath("$.data.status").value("PENDING")));
+        mvc.perform(get(list).session(student.session())).andExpect(status().isForbidden());
+        mvc.perform(patch("/api/applications/" + applicationId).session(admin.session())
+            .header(TOKEN,admin.csrf()).contentType("application/json")
+            .content("{\"decision\":\"APPROVED\",\"reason\":\"\"}"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("APPROVED"));
         String body = json.writeValueAsString(Map.of("classId",classId,"title","下周班会","body","请准时参加"));
         long noticeId = id(mvc.perform(post("/api/notices").session(admin.session()).header(TOKEN,admin.csrf())
             .contentType("application/json").content(body)).andExpect(status().isCreated())
             .andExpect(jsonPath("$.data.author").value("班长")));
         String path = "/api/notices/" + noticeId;
-        mvc.perform(get(list).session(student.session())).andExpect(status().isForbidden());
-        // Exercise the same service call that the approval module will make.
-        classes.addMember(classId, student.id());
+        mvc.perform(get("/api/messages/mine").session(student.session()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.items[0].eventType").value("NOTICE"))
+            .andExpect(jsonPath("$.data.items[0].eventId").value(noticeId))
+            .andExpect(jsonPath("$.data.items[0].recipientId").value(student.id()))
+            .andExpect(jsonPath("$.data.items[0].title").value("下周班会"))
+            .andExpect(jsonPath("$.data.items[0].content").value("请准时参加"))
+            .andExpect(jsonPath("$.data.items[0].status").value("ACCEPTED"));
+        pushes.queueNotice(classId, noticeId);
+        mvc.perform(get("/api/messages").param("classId", Long.toString(classId)).session(admin.session()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.items[?(@.eventType == 'NOTICE')].recipientId",
+                org.hamcrest.Matchers.containsInAnyOrder((int) admin.id(), (int) student.id())));
         mvc.perform(get(list).session(student.session())).andExpect(header().string("Cache-Control","no-store"))
             .andExpect(jsonPath("$.data.unreadCount").value(1));
         mvc.perform(get(path).session(student.session())).andExpect(jsonPath("$.data.classId").value(classId));

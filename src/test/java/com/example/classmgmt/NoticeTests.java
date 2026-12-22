@@ -18,7 +18,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = {
     "spring.datasource.url=jdbc:h2:mem:notices;MODE=MySQL;DB_CLOSE_DELAY=-1",
     "spring.datasource.username=sa", "spring.datasource.password=", "spring.sql.init.mode=always",
-    "spring.sql.init.schema-locations=file:database/01_user.sql,file:database/02_class.sql,file:database/06_notice.sql,file:database/07_user_auth.sql",
+    "push.channel=SIMULATED", "push.retry-initial-delay-ms=3600000",
+    "spring.sql.init.schema-locations=file:database/01_user.sql,file:database/02_class.sql,"
+        + "file:database/05_push.sql,file:database/06_notice.sql,file:database/07_user_auth.sql",
     "spring.sql.init.data-locations=file:database/local/01_demo.sql"
 })
 @AutoConfigureMockMvc
@@ -51,7 +53,7 @@ class NoticeTests {
     void independentReadsAndReplies() throws Exception {
         long id = publish();
         String path = API + "/" + id;
-        assertEquals(1, db.queryForObject("SELECT COUNT(*) FROM notice_event WHERE class_id=12 AND notice_id=?", Integer.class,id));
+        assertEquals(1, db.queryForObject("SELECT COUNT(*) FROM notice_event WHERE class_id=12 AND notice_id=? AND handed_off_at IS NOT NULL", Integer.class,id));
         mvc.perform(get(LIST).session(session)).andExpect(jsonPath("$.data.unreadCount").value(0));
         String csrf = login(4);
         mvc.perform(get(LIST).session(session)).andExpect(jsonPath("$.data.unreadCount").value(1))
@@ -112,6 +114,21 @@ class NoticeTests {
     }
 
     @Test
+    void pushTaskFailureRollsBackPublication() throws Exception {
+        db.execute("ALTER TABLE push_log ADD CONSTRAINT fail_notice_push CHECK (event_type <> 'NOTICE')");
+        try {
+            mvc.perform(post(API).session(session).header(HEADER,login(1)).contentType("application/json").content(POST))
+                .andExpect(status().isServiceUnavailable());
+            assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM notice", Integer.class));
+            assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM notice_read", Integer.class));
+            assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM notice_event", Integer.class));
+            assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM push_log", Integer.class));
+        } finally {
+            db.execute("ALTER TABLE push_log DROP CONSTRAINT fail_notice_push");
+        }
+    }
+
+    @Test
     void eventWriteFailureRollsBackPublication() throws Exception {
         db.execute("ALTER TABLE notice_event ADD CONSTRAINT test_fail CHECK (class_id <> 12)");
         try {
@@ -119,6 +136,7 @@ class NoticeTests {
                 .andExpect(status().isServiceUnavailable());
             assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM notice",Integer.class));
             assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM notice_read",Integer.class));
+            assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM push_log",Integer.class));
         } finally {
             db.execute("ALTER TABLE notice_event DROP CONSTRAINT test_fail");
         }

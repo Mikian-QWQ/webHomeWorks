@@ -13,8 +13,11 @@ public interface NoticeMapper {
     @Options(useGeneratedKeys=true, keyProperty="key.id")
     void publish(Key key, long classId, long actor, String title, String body);
 
-    @Insert("INSERT INTO notice_event (class_id, notice_id) VALUES (#{classId}, #{noticeId})")
-    void queueNotice(Long classId, Long noticeId);
+    @Insert("""
+        INSERT INTO notice_event (class_id, notice_id, handed_off_at)
+        VALUES (#{classId}, #{noticeId}, CURRENT_TIMESTAMP)
+        """)
+    void recordHandoff(long classId, long noticeId);
 
     String LIST_FROM = """
         FROM notice n

@@ -1,7 +1,4 @@
-nav [aria-current], .filters [aria-pressed=true] { color:#11604e; font-weight:700 }
-.hero { margin:24px 0; padding:25px 34px; border-radius:16px }
-h1 { margin:0 0 8px; font-size:30px }
-.hero p { font-size:14px }
+.filters [aria-pressed=true] { color:#11604e; font-weight:700 }
 .toolbar,.filters,.byline,.actions { display:flex; align-items:center; gap:12px }
 .toolbar { margin-bottom:18px; flex-wrap:wrap }
 .form-select { width:auto; font-size:15px; color:#21483e; border-color:#d4e1dd; border-radius:9px }
@@ -48,7 +45,8 @@ dialog p { margin-top:8px }
   .board { grid-template-columns:minmax(0,1fr); gap:14px }
   #reader { padding:20px }
   #items { max-height:240px }
-  .hero { background-size:auto 90px; padding:20px 18px 84px; margin:16px 0 }
+  .hero { min-height:0; background-size:auto 80px; padding:18px 18px 76px; margin:16px 0 }
+  .user-menu { width:auto; margin-left:auto }
   .toolbar { gap:8px }
   .form-select { font-size:14px; padding-left:8px; padding-right:30px }
   .item { padding:10px 12px }
@@ -62,16 +60,8 @@ dialog p { margin-top:8px }
 button:disabled { opacity:.55; cursor:default }
 .form-select { max-width:100% }
 .board > * { min-width:0 }
-.hero p { max-width:65% }
-@media (max-width:750px) { .hero p { max-width:100% } }
-/* The home screen uses these ids for a two-column layout and a member count. */
-#workspace { display:block }
-#detail { display:block }
-#pages button { display:inline-flex }
 #failure p { margin-bottom:12px }
 #reader h3 { margin-top:14px }
 .byline,.filters { flex-wrap:wrap }
 .byline { overflow-wrap:anywhere }
-nav a:not(.brand) { color:var(--green); text-decoration:none }
-nav a:hover { text-decoration:underline }
 #who { overflow-wrap:anywhere }

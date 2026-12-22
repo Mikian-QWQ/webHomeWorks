@@ -6,35 +6,42 @@
   <meta name="_csrf" content="">
   <title>班级公告 · 班级人员信息管理系统</title>
   <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/common/ui.css">
   <link rel="stylesheet" href="/class/home.css">
   <link rel="stylesheet" href="notice.css">
   <script defer src="/webjars/jquery/3.7.1/jquery.min.js"></script>
   <script defer src="/common/api.js"></script>
   <script defer src="notice.js"></script>
 </head>
-<body>
-<header>
-  <nav class="wrap d-flex align-items-center" aria-label="主导航">
-    <a class="brand" href="/">
+<body class="ui-page">
+<header class="ui-header">
+  <nav class="ui-wrap ui-nav" aria-label="主导航">
+    <a class="ui-brand" href="/">
       <svg viewBox="0 0 36 36" width="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#216655"/><path d="M7 10Q13 10 17 13V27Q13 24 7 24M29 10Q23 10 19 13V27Q23 24 29 24" fill="#fff"/></svg>
       班级人员信息管理系统
     </a>
-    <a href="/#classes">我的班级</a>
-    <a href="/user/login.html" id="profile" hidden>我的账号</a>
-    <button type="button" id="logout" hidden>退出登录</button>
+    <div class="modules">
+      <a class="module" href="/#classes">我的班级</a>
+      <a class="module" href="/message/messages.html">消息记录</a>
+      <a class="module" href="/notice/index.html" aria-current="page">公告</a>
+    </div>
+    <div class="user-menu">
+      <a class="ui-link" href="/user/profile.html" id="profile" hidden>我的账号</a>
+      <button class="ui-button" type="button" id="logout" hidden>退出登录</button>
+    </div>
   </nav>
 </header>
-<main class="wrap">
+<main class="ui-wrap home">
   <div class="hero">
-    <h1>班级公告</h1>
+    <h1 class="ui-title">班级公告</h1>
     <p><span id="who">正在确认身份…</span></p>
   </div>
   <div id="loading" role="status">正在加载公告…</div>
   <div id="failure" role="alert" hidden><p id="reason"></p><button id="retry">重新加载</button></div>
-  <section class="panel welcome" id="welcome" hidden>
-    <h2>登录后查看班级公告</h2>
-    <div class="links"><a class="quiet" href="/user/login.html#register">注册账号</a>
-      <a class="primary" href="/user/login.html">登录</a></div>
+  <section class="ui-panel welcome" id="welcome" hidden>
+    <h2 class="ui-heading">登录后查看班级公告</h2>
+    <div class="ui-actions"><a class="ui-button" href="/user/login.html#register">注册账号</a>
+      <a class="ui-button ui-primary" href="/user/login.html">登录</a></div>
   </section>
   <div id="workspace" hidden>
     <div class="toolbar">

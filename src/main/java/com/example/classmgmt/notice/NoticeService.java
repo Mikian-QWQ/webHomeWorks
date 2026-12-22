@@ -1,6 +1,7 @@
 package com.example.classmgmt.notice;
 
 import com.example.classmgmt.classmanage.service.ClassService;
+import com.example.classmgmt.message.service.PushService;
 import com.example.classmgmt.notice.NoticeModels.*;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -13,10 +14,12 @@ import org.springframework.web.server.ResponseStatusException;
 public class NoticeService {
     private final NoticeMapper mapper;
     private final ClassService classes;
+    private final PushService pushes;
 
-    public NoticeService(NoticeMapper mapper, ClassService classes) {
+    public NoticeService(NoticeMapper mapper, ClassService classes, PushService pushes) {
         this.mapper = mapper;
         this.classes = classes;
+        this.pushes = pushes;
     }
 
     @Transactional
@@ -26,10 +29,13 @@ public class NoticeService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "只有本班管理员可以发布公告。");
         }
         Key key = new Key();
-        mapper.publish(key, classId, actor, request.title().strip(), request.body().strip());
+        String title = request.title().strip();
+        String body = request.body().strip();
+        mapper.publish(key, classId, actor, title, body);
         mapper.markRead(key.id, actor);
-        // The event must commit or roll back together with the notice.
-        mapper.queueNotice(classId, key.id);
+        // 事务内交给消息模块，提交后由消息模块投递。
+        pushes.queueNotice(classId, key.id, title, body);
+        mapper.recordHandoff(classId, key.id);
         return mapper.detail(key.id);
     }
 
