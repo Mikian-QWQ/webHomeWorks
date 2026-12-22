@@ -153,10 +153,13 @@
             $('#title').text(data.displayName);
             $('#detail').text('账号 ' + data.account + ' · 用户编号 ' + data.id);
             show('#profilePanel', true);
-            message(location.hash === '#verified' ? '邮箱已验证，可用于找回密码。' : '');
+            message('');
             api('/api/auth/email').done(({data: email}) => {
                 $('#emailState').text(email.bound ? '已验证 · ' + email.masked : '尚未绑定找回密码的邮箱');
                 show('#bindEmail', !email.bound);
+                show('#unbindEmail', email.bound);
+                if (email.bound && location.hash === '#verified') message('邮箱已验证，可用于找回密码。');
+                if (!email.bound && location.hash === '#unbound') message('邮箱已解绑。绑定新邮箱后才能通过邮件找回密码。');
             }).fail(e => $('#emailState').text(e.responseJSON.message));
         } catch (e) {
             if (e.status === 401) {

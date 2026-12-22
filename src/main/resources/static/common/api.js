@@ -59,7 +59,8 @@
             const value = csrf?.content;
             active = $.ajax({
                 url: url.href, method, dataType: 'json',
-                timeout: route.startsWith('/api/auth/github/') || route === '/api/auth/email/code' ? 18000 : 8000,
+                timeout: route.startsWith('/api/auth/github/') || /^\/api\/auth\/email\/(unbind\/)?code$/.test(route)
+                    ? 18000 : 8000,
                 headers: !read && value ? {[header]: value} : {},
                 contentType: read ? false : 'application/json; charset=UTF-8',
                 data: read ? data : JSON.stringify(data)

@@ -26,6 +26,8 @@
 | GET /api/auth/email | 无 | 登录后查询 `data.bound` 和 `data.masked`，未绑定时后者为空字符串 |
 | POST /api/auth/email/code | `email`、`currentPassword` | 登录后校验当前密码，向目标邮箱发送绑定码 |
 | POST /api/auth/email/bind | `email`、`currentPassword`、`code` | 登录后验证归属并绑定，重复绑定返回 409 |
+| POST /api/auth/email/unbind/code | `currentPassword` | 验证当前密码，仅向当前用户已绑定的邮箱发送解绑验证码。与绑定、找回密码共享发送频率限制 |
+| POST /api/auth/email/unbind | `currentPassword`、`code` | 验证当前密码和解绑专用验证码。未绑定返回 409。成功后清除邮箱关联并作废该地址的旧验证码，保留登录状态和 GitHub 关联 |
 | POST /api/auth/password/change | `currentPassword`、`newPassword` | 登录后修改密码，销毁当前登录会话 |
 | POST /api/auth/password/code | `email` | 可匿名请求，已绑定的地址异步发信。未绑定时响应相同 |
 | POST /api/auth/password/reset | `email`、`code`、`newPassword` | 验证找回码后重置密码，不自动登录 |

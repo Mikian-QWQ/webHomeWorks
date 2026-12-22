@@ -141,6 +141,54 @@ class PasswordTests {
         bind(other, outbox.receive(email)).andExpect(status().isConflict());
     }
 
+    ResultActions sendUnbind(MockHttpSession session) throws Exception {
+        return postAs(session, "email/unbind/code", Map.of("currentPassword", original, "email", "ignored@example.org"));
+    }
+
+    ResultActions unbind(MockHttpSession session, String code) throws Exception {
+        return postAs(session, "email/unbind", Map.of("currentPassword", original, "code", code));
+    }
+
+    @Test void unbindRevokesPreviousResetEvenAfterRebinding() throws Exception {
+        var own = verified();
+        requestCode(email).andExpect(status().isOk());
+        var oldReset = outbox.receive(email);
+        clock.advance(60);
+        sendUnbind(own).andExpect(status().isOk());
+        var code = outbox.receive(email);
+        unbind(own, code).andExpect(status().isOk());
+        mvc.perform(get("/api/auth/email").session(own)).andExpect(jsonPath("$.data.bound").value(false));
+        unbind(own, code).andExpect(status().isConflict());
+        reset(oldReset).andExpect(status().isBadRequest());
+        sendBind(own).andExpect(status().isTooManyRequests());
+        clock.advance(60);
+        sendBind(own).andExpect(status().isOk());
+        bind(own, outbox.receive(email)).andExpect(status().isOk());
+        reset(oldReset).andExpect(status().isBadRequest());
+        unbind(own, code).andExpect(status().isBadRequest());
+        login(original).andExpect(status().isOk());
+    }
+
+    @Test void unbindRequiresLoginCsrfPasswordAndOriginalMailbox() throws Exception {
+        var own = verified();
+        sendUnbind(guest).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/auth/email/unbind").session(own).contentType("application/json").content("{}"))
+                .andExpect(status().isForbidden());
+        postAs(own, "email/unbind/code", Map.of("currentPassword", next)).andExpect(status().isBadRequest());
+        assertTrue(outbox.messages.isEmpty());
+        sendUnbind(own).andExpect(status().isOk());
+        String code = outbox.receive(email);
+        sendUnbind(own).andExpect(status().isTooManyRequests());
+        postAs(own, "email/unbind", Map.of("currentPassword", next, "code", code)).andExpect(status().isBadRequest());
+        account += "_b";
+        unbind(signup(), code).andExpect(status().isConflict());
+        unbind(own, code.equals("000000") ? "111111" : "000000").andExpect(status().isBadRequest());
+        reset(code).andExpect(status().isBadRequest());
+        clock.advance(301);
+        unbind(own, code).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/auth/email").session(own)).andExpect(jsonPath("$.data.bound").value(true));
+    }
+
     @Test void resetIsPrivateSingleUseAndRevokesLogin() throws Exception {
         var own = verified();
         String response = requestCode(email).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
