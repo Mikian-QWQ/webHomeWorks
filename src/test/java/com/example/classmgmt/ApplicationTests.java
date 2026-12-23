@@ -38,6 +38,15 @@ class ApplicationTests {
     }
 
     @Test
+    void browserRevalidatesPageAndScriptVersionsBeforeReuse() throws Exception {
+        for (String path : new String[]{"/index.html", "/user/profile.html", "/common/ui.js",
+                "/common/api.js", "/class/home.js", "/user/account.js"}) {
+            mvc.perform(get(path)).andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-cache")));
+        }
+    }
+
+    @Test
     void backendRuns() throws Exception {
         mvc.perform(get("/api/health")).andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("UP"));

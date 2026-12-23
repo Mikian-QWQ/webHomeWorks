@@ -10,7 +10,7 @@
 | [注册账号](http://localhost:8080/user/login.html#register) | 注册成功后直接进入工作台 |
 | [GitHub 扫码](http://localhost:8080/user/login.html#github) | 在手机上授权，也可切换到当前浏览器完成授权 |
 | `/user/login.html#bind` | 首次授权后验证已有账号，可切换到 `#bind-register` 注册并绑定 |
-| [我的账号](http://localhost:8080/user/profile.html) | 查看本地账号和用户编号、绑定邮箱、修改密码、退出登录 |
+| [我的账号](http://localhost:8080/user/profile.html) | 查看本地账号和用户编号、上传或更换头像、绑定邮箱、修改密码、退出登录 |
 
 账号使用 3–32 位英文字母、数字或下划线，服务端去除首尾空白后统一为小写。显示名称去除首尾空白后为 1–50 位。密码至少 8 位、最多 72 个 UTF-8 字节，不能全部为空白。密码按原值验证，中文等多字节字符会占用更多字节。旧样例身份没有登录密码。
 

@@ -15,7 +15,8 @@
 .module:hover:not(:disabled) { color: var(--deep); }
 .user-menu { margin-left: auto; font-size: var(--small); }
 .user-menu:has([hidden]) { display: none; }
-.user-menu span { max-width: 12em; font-weight: 600; }
+.user-menu > span { max-width: 12em; font-weight: 600; }
+#account .ui-avatar, #members .ui-avatar { margin-right: var(--space-2); }
 .home { padding-bottom: var(--space-12); scroll-margin-top: 96px; }
 .hero {
   min-height: 178px;
@@ -73,7 +74,7 @@
 @media (max-width: 768px) {
   .workspace { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
   .user-menu { width: 100%; margin: 0; gap: 12px; }
-  .user-menu span { margin-right: auto; max-width: min(100%, 9em); }
+  .user-menu > span { margin-right: auto; max-width: min(100%, 9em); }
   .modules { gap: 8px; }
   .module[aria-current] { font-size: var(--small); }
   .hero { padding: 24px 20px 104px; margin: 18px 0; background-size: auto 110px; }

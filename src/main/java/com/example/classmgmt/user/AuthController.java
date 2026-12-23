@@ -5,6 +5,7 @@ import jakarta.servlet.http.*;
 import java.util.Map;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
@@ -13,11 +14,13 @@ public class AuthController {
     private final AccountService accounts;
     private final SessionService sessions;
     private final CurrentUser currentUser;
+    private final AvatarService avatars;
 
-    public AuthController(AccountService accounts, SessionService sessions, CurrentUser currentUser) {
+    public AuthController(AccountService accounts, SessionService sessions, CurrentUser currentUser, AvatarService avatars) {
         this.accounts = accounts;
         this.sessions = sessions;
         this.currentUser = currentUser;
+        this.avatars = avatars;
     }
 
     @ModelAttribute
@@ -56,6 +59,12 @@ public class AuthController {
     @GetMapping("/me")
     Map<String, Profile> me() {
         return Map.of("data", accounts.find(currentUser.currentUserId()));
+    }
+
+    @PostMapping(value = "/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    Map<String, ?> uploadAvatar(@RequestParam("file") MultipartFile file) {
+        String url = avatars.replace(currentUser.currentUserId(), file);
+        return Map.of("data", Map.of("avatarUrl", url));
     }
 
     @PostMapping("/logout")

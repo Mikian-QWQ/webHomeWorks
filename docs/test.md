@@ -1,5 +1,11 @@
 # 验证记录
 
+## 2026-12-23 个人头像
+
+在隔离副本使用 JDK 17 执行 Maven 离线 `verify`，85 项测试全部通过，无失败、错误或跳过。新增 [AvatarTests](../src/test/java/com/example/classmgmt/AvatarTests.java) 使用 H2 和临时目录，验证居中裁剪、图片格式和大小限制、登录与 CSRF、同班可见性、退班后禁止读取、换图和删除账号时清理文件，以及事务回滚时保留原图。
+
+使用无头 Chrome 运行 `python e2e/run.py`，结果为 `E2E OK`。测试使用内存数据库和 `target/e2e-avatars/`，覆盖 WebP 预览、取消、保存、刷新账号页以及工作台和成员名单显示。另在本地 MySQL 只读核对了旧库新增的可空字段 `user_account.avatar_url`。
+
 ## 2026-12-23 超级管理员与账号管理
 
 在 `feature-class` 上使用 JDK 17 执行 `sh mvnw -o clean verify`，74 项测试全部通过。[AdminTests](../src/test/java/com/example/classmgmt/AdminTests.java) 覆盖超级管理员鉴权、建班授权、班内角色、主动退出、解散班级和删除账号。删除账号用例检查登录名确认、关联记录清理、旧会话失效、班级转交和事务回滚。

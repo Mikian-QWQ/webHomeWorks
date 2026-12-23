@@ -6,7 +6,7 @@ import java.util.List;
 
 @Mapper
 public interface ManagementMapper {
-    @Select("SELECT id, display_name AS displayName FROM user_account WHERE id = #{userId}")
+    @Select("SELECT id, display_name AS displayName, avatar_url AS avatarUrl FROM user_account WHERE id = #{userId}")
     Identity identity(long userId);
 
     String VISIBLE_CLASS = """
@@ -32,7 +32,7 @@ public interface ManagementMapper {
     String role(@Param("classId") long classId, @Param("userId") long userId);
 
     @Select("""
-        SELECT u.id AS userId, u.display_name AS displayName, m.member_role AS role
+        SELECT u.id AS userId, u.display_name AS displayName, m.member_role AS role, u.avatar_url AS avatarUrl
         FROM class_member m JOIN user_account u ON u.id = m.user_id
         WHERE m.class_id = #{classId}
         ORDER BY m.member_role, u.id

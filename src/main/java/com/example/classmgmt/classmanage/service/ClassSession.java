@@ -16,8 +16,8 @@ public class ClassSession {
     private final SessionService sessions;
     private static final String DEMO_ID = "class.demoId";
     private static final List<Identity> SAMPLES = List.of(
-        new Identity(1L, "甲班管理员"), new Identity(2L, "乙班管理员"),
-        new Identity(3L, "待入班同学"), new Identity(4L, "甲班同学"));
+        new Identity(1L, "甲班管理员", null), new Identity(2L, "乙班管理员", null),
+        new Identity(3L, "待入班同学", null), new Identity(4L, "甲班同学", null));
     private final boolean local;
     private final HttpSession session;
     private final ManagementMapper mapper;

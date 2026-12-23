@@ -4,6 +4,7 @@ import com.example.classmgmt.classmanage.entity.ClassModels.*;
 import com.example.classmgmt.classmanage.entity.ClassSummary;
 import com.example.classmgmt.classmanage.mapper.AdminMapper;
 import com.example.classmgmt.classmanage.mapper.ManagementMapper;
+import com.example.classmgmt.user.AvatarService;
 import java.util.List;
 import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,14 +17,16 @@ import org.springframework.web.server.ResponseStatusException;
 public class AdminService {
     private final AdminMapper admin;
     private final ManagementMapper members;
+    private final AvatarService avatars;
     private final Long superAdminId;
     private final Set<Long> legacyCreators;
 
-    public AdminService(AdminMapper admin, ManagementMapper members,
+    public AdminService(AdminMapper admin, ManagementMapper members, AvatarService avatars,
                         @Value("${classes.super-admin-id:}") Long superAdminId,
                         @Value("${classes.creator-ids:}") Set<Long> legacyCreators) {
         this.admin = admin;
         this.members = members;
+        this.avatars = avatars;
         this.superAdminId = superAdminId;
         this.legacyCreators = legacyCreators;
     }
@@ -68,6 +71,7 @@ public class AdminService {
         admin.revoke(userId);
         admin.deleteEmail(userId);
         admin.deleteBindings(userId);
+        avatars.onAccountDeletion(userId);
         admin.deleteAccount(userId);
     }
 

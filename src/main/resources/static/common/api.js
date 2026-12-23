@@ -30,6 +30,7 @@
         const route = url.pathname;
         method = method.toUpperCase();
         const read = ['GET', 'HEAD'].includes(method);
+        const multipart = data instanceof FormData;
         const deferred = $.Deferred();
         const epoch = generation;
         let active;
@@ -62,8 +63,9 @@
                 timeout: route.startsWith('/api/auth/github/') || /^\/api\/auth\/email\/(unbind\/)?code$/.test(route)
                     ? 18000 : 8000,
                 headers: !read && value ? {[header]: value} : {},
-                contentType: read ? false : 'application/json; charset=UTF-8',
-                data: read ? data : JSON.stringify(data)
+                contentType: read || multipart ? false : 'application/json; charset=UTF-8',
+                processData: !multipart,
+                data: read || multipart ? data : JSON.stringify(data)
             }).done((payload, status, xhr) => {
                 if (epoch === generation && (route === '/api/classes/context' || route === '/api/auth/csrf'))
                     remember(payload, xhr);

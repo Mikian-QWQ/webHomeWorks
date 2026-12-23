@@ -8,12 +8,12 @@
   <meta name="_csrf_header" content="X-CSRF-TOKEN">
   <title>我的账号 · 班级人员信息管理系统</title>
   <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
-  <link rel="stylesheet" href="/common/ui.css">
-  <link rel="stylesheet" href="/user/account.css">
+  <link rel="stylesheet" href="/common/ui.css?v=avatar-2">
+  <link rel="stylesheet" href="/user/account.css?v=avatar-2">
   <script defer src="/webjars/jquery/3.7.1/jquery.min.js"></script>
-  <script defer src="/common/api.js"></script>
-  <script defer src="/common/ui.js"></script>
-  <script defer src="/user/account.js"></script>
+  <script defer src="/common/api.js?v=avatar-2"></script>
+  <script defer src="/common/ui.js?v=avatar-2"></script>
+  <script defer src="/user/account.js?v=avatar-2"></script>
 </head>
 <body class="ui-page auth-page">
   <a class="ui-skip" href="#main">跳到主要内容</a>
@@ -29,11 +29,26 @@
   <main class="auth" id="main" tabindex="-1">
     <div class="auth-art" aria-hidden="true"></div>
     <section class="auth-content" aria-labelledby="title">
-      <h1 class="ui-title" id="title" tabindex="-1">我的账号</h1>
+      <div class="profile-identity">
+        <div id="avatar"></div>
+        <div>
+          <h1 class="ui-title" id="title" tabindex="-1">我的账号</h1>
+          <p id="detail" class="auth-detail"></p>
+        </div>
+      </div>
       <p id="message" class="ui-alert" role="status">正在读取登录状态…</p>
       <button id="retry" type="button" class="ui-button" hidden>重试</button>
       <div id="profilePanel" hidden>
-        <p id="detail" class="auth-detail"></p>
+        <div class="avatar-controls">
+          <input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" aria-label="选择头像图片" hidden>
+          <button class="ui-button" id="chooseAvatar" type="button" aria-describedby="avatarHint">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 4h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>上传头像</span>
+          </button>
+          <button class="ui-button ui-primary" id="saveAvatar" type="button" hidden>保存头像</button>
+          <button class="ui-button" id="cancelAvatar" type="button" hidden>取消</button>
+        </div>
+        <p id="avatarHint">支持 JPG、PNG、WebP，最大 2 MB，自动居中裁剪。</p>
         <section class="security-settings" aria-labelledby="securityTitle">
           <h2 class="ui-heading" id="securityTitle">账号安全</h2>
           <div class="ui-bar">
