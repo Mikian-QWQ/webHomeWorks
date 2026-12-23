@@ -69,7 +69,7 @@
 .app-preview h3 { margin: 0; font-size: var(--text); }
 .app-preview .ui-button { margin-top: var(--space-3); }
 .app-main #mineList { margin-top: var(--space-4); }
-.inbox-bar { align-items: flex-start; }
+.inbox-bar { align-items: center; }
 .mail-list {
   display: grid;
   gap: var(--space-3);

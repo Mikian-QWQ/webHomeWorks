@@ -4,13 +4,13 @@
 .modules { gap: 22px; }
 .module {
   display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
-  color: var(--muted); font-size: var(--small); padding: 0; background: transparent;
-  border: 0; min-height: 44px; line-height: 1.5;
+  color: var(--muted); font-size: var(--small); font-weight: 600; padding: 0;
+  background: transparent; border: 0; border-bottom: 3px solid transparent;
+  box-sizing: border-box; min-height: 44px; line-height: 1.5;
 }
 .module small { font-size: .6875rem; }
 .module[aria-current] {
-  font-weight: 700; text-decoration: none; font-size: 1rem;
-  color: var(--brand); border-bottom: 3px solid var(--brand);
+  text-decoration: none; color: var(--brand); border-bottom-color: var(--brand);
 }
 .module:hover:not(:disabled) { color: var(--deep); }
 .user-menu { margin-left: auto; font-size: var(--small); }
