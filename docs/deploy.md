@@ -11,14 +11,14 @@
 ## 准备服务
 
 - 建立无登录权限的 classapp 系统用户，给它读取 JAR 和目录的权限。核对 `/usr/bin/java -version` 为 17。
-- 准备独立数据库。首次运行按 00、选库、01、02、07、03、04、05 顺序初始化；已有数据库先备份，只执行缺少的迁移。不要执行 database/local 里的脚本。应用数据库用户只需目标库的 SELECT、INSERT、UPDATE、DELETE。
-- 建立仅 root 可读的 `/etc/class-management.env`，每行设置一个变量。将以下示例中的地址、用户名和密码替换为服务器实际值。CLASS_CREATOR_IDS 填授权建班的用户编号，默认留空。禁止在服务器启用 local。
+- 准备独立数据库。首次运行按 [README](../README.md#3-准备数据库) 初始化，包括 10_class_creator.sql；已有数据库先备份，只执行缺少的迁移。不要执行 database/local 里的脚本。应用数据库用户只需目标库的 SELECT、INSERT、UPDATE、DELETE。
+- 建立仅 root 可读的 `/etc/class-management.env`，每行设置一个变量。将以下示例中的地址、用户名和密码替换为服务器实际值。SUPER_ADMIN_ID 填一名已注册的超级管理员编号，其他用户由其在工作台授权。禁止在服务器启用 local。
 
 ```ini
 DB_URL=jdbc:mysql://127.0.0.1:3306/class_management
 DB_USER=class_app
 DB_PASSWORD=替换为服务器数据库密码
-CLASS_CREATOR_IDS=
+SUPER_ADMIN_ID=
 PUSH_CHANNEL=SIMULATED
 PUSH_WECOM_WEBHOOK_URL=
 PUSH_MAX_ATTEMPTS=3

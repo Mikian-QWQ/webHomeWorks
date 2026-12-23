@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="_csrf" content="">
+  <title>权限管理 · 班级人员信息管理系统</title>
+  <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/common/ui.css">
+  <link rel="stylesheet" href="/class/admin.css">
+  <script defer src="/webjars/jquery/3.7.1/jquery.min.js"></script>
+  <script defer src="/common/api.js"></script>
+  <script defer src="/common/ui.js"></script>
+  <script defer src="/class/admin.js"></script>
+</head>
+<body class="ui-page">
+  <header class="ui-header">
+    <nav class="ui-wrap ui-nav">
+      <a class="ui-brand" href="/">
+        <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M7 10Q13 10 17 13V27Q13 24 7 24M29 10Q23 10 19 13V27Q23 24 29 24" fill="white"/></svg>
+        班级人员信息管理系统
+      </a>
+      <a class="ui-link" href="/">返回我的班级</a>
+    </nav>
+  </header>
+  <main class="ui-wrap">
+    <div class="ui-bar heading">
+      <h1 class="ui-title">权限管理</h1>
+      <span id="identity" class="ui-badge" hidden></span>
+    </div>
+    <div id="notice" class="ui-alert" role="status">正在验证权限…</div>
+    <section id="panel" class="ui-panel" hidden>
+      <div class="ui-bar">
+        <div class="switch" role="group" aria-label="管理范围">
+          <button id="users" type="button" aria-pressed="true">账号管理</button>
+          <button id="classes" type="button" aria-pressed="false">班级管理</button>
+        </div>
+        <div class="ui-actions">
+          <input id="search" type="search" class="ui-control" aria-label="搜索" autocomplete="off">
+          <button id="reload" class="ui-button" type="button">刷新</button>
+        </div>
+      </div>
+      <p id="hint"></p>
+      <div class="ui-bar list-title">
+        <h2 class="ui-heading" id="listTitle"></h2>
+        <span class="ui-count" id="count" aria-live="polite"></span>
+      </div>
+      <div id="rows"></div>
+      <p class="ui-empty" id="empty" hidden></p>
+    </section>
+  </main>
+
+  <dialog class="ui-dialog" id="roster" aria-labelledby="className">
+    <div class="ui-bar">
+      <h2 class="ui-heading" id="className"></h2>
+      <button type="button" class="ui-button cancel">关闭</button>
+    </div>
+    <p>管理员可以编辑班级、审批申请和移除成员。每班至少保留一名管理员。</p>
+    <div id="members"></div>
+    <p class="ui-error" role="alert"></p>
+  </dialog>
+
+  <dialog class="ui-dialog" id="confirm" aria-labelledby="title">
+    <form id="action">
+      <h2 class="ui-heading" id="title"></h2>
+      <p id="question"></p>
+      <div id="verification" class="ui-field" hidden>
+        <label for="name"></label>
+        <input id="name" class="ui-control" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80">
+      </div>
+      <p class="ui-error" role="alert"></p>
+      <div class="ui-actions">
+        <button type="button" class="ui-button cancel" autofocus>取消</button>
+        <button type="submit" class="ui-button ui-primary" id="save">确认</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

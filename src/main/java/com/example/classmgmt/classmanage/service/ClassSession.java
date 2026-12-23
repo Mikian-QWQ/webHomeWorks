@@ -35,6 +35,10 @@ public class ClassSession {
         return SAMPLES.stream().filter(i -> i.equals(mapper.identity(i.id()))).toList();
     }
 
+    public boolean signedIn() {
+        return session.getAttribute(CurrentUser.KEY) instanceof Long;
+    }
+
     public Identity current() {
         Object authenticated = session.getAttribute(CurrentUser.KEY);
         if (authenticated != null) return authenticated instanceof Long id ? mapper.identity(id) : null;

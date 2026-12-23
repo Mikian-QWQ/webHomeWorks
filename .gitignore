@@ -1,4 +1,5 @@
 target/
+*.class
 .idea/
 .run/
 .vscode/
@@ -7,9 +8,19 @@ target/
 .project
 .settings/
 
-# 环境变量：不要提交真实值，只保留空的 .env.example
+# 本机和部署环境配置，只保留项目根目录的示例
 .env*
-!.env.example
+*.env
+*.env.*
+!/.env.example
+
+# 浏览器回归测试的 Python 环境和缓存
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
 
 # 本地或含密钥的 Spring profile 配置
 application-*.properties
@@ -72,6 +83,11 @@ cookies.txt
 *.sqlite3
 *.mv.db
 *.trace.db
+*.sql.gz
+*.sql.zip
+*.dump
+class_management.sql
+dump*.sql
 *.hprof
 *.log
 logs/

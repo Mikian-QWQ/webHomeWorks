@@ -54,7 +54,9 @@ public class AccountService {
     }
 
     String passwordHash(long id) {
-        return db.queryForObject("SELECT password_hash FROM user_account WHERE id=?", String.class, id);
+        // A deleted account has no current password version. Its old sessions must expire.
+        return db.query("SELECT password_hash FROM user_account WHERE id=?",
+                rs -> rs.next() ? rs.getString(1) : null, id);
     }
 
     String checkCurrent(long id, String password) {

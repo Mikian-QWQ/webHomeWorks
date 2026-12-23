@@ -1,0 +1,34 @@
+.ui-wrap { max-width: 980px; }
+main { padding-bottom: 48px; }
+.heading { margin: 32px 0 22px; }
+.switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--ground); }
+.switch button {
+  background: transparent; border: 0; color: var(--muted); min-height: 42px;
+  padding: 8px 16px; border-radius: 9px; font-size: var(--small); font-weight: 600;
+}
+.switch [aria-pressed=true] { background: var(--brand); color: white; }
+#search { width: min(265px, 100%); flex: 1; }
+#hint, .ui-dialog p:not(.ui-error), .entry small {
+  color: var(--muted); font-size: var(--small); margin-top: 12px;
+}
+.list-title { margin: 26px 0 10px; }
+.entry { display: flex; align-items: center; gap: 16px; border-top: 1px solid var(--line); padding: 16px 0; }
+.entry:last-child { padding-bottom: 0; }
+.entry .person { flex: 1; min-width: 0; }
+.entry small { display: block; margin-top: 2px; }
+.entry .ui-button { min-width: 106px; }
+.warning { color: var(--danger); background: #fff4f1; border-color: transparent; }
+.warning:hover { background: #ffede7; color: var(--danger); border-color: var(--danger); }
+#roster { width: min(610px, 100% - 28px); }
+#members { margin-top: 16px; }
+#question { white-space: pre-wrap; }
+#question, #verification label, .entry .person { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .heading { margin: 20px 0 14px; }
+  .entry { flex-wrap: wrap; gap: 10px; }
+  .entry .person { flex-basis: 58%; }
+  .entry .ui-actions, #panel > .ui-bar > .ui-actions { width: 100%; }
+  .entry .ui-button { flex: 1; min-width: 0; }
+  .switch { width: 100%; }
+  .switch button { flex: 1; }
+}

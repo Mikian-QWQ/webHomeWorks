@@ -41,9 +41,12 @@
     <section class="hero">
       <h1 class="ui-title">我的班级</h1>
       <p id="summary">正在读取班级信息…</p>
-      <button id="create" class="ui-button ui-primary" type="button" hidden>
-        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>创建班级
-      </button>
+      <div class="ui-actions">
+        <button id="create" class="ui-button ui-primary" type="button" hidden>
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>创建班级
+        </button>
+        <a id="permissions" class="ui-button" href="/class/admin.html" hidden>权限管理</a>
+      </div>
     </section>
     <div id="notice" class="ui-alert" role="status" hidden></div>
     <div id="loading" class="ui-skeleton" role="status" aria-label="正在加载班级…"></div>
@@ -69,6 +72,7 @@
           <div class="ui-bar">
             <span id="role" class="ui-badge"></span>
             <button id="edit" type="button" class="ui-button" hidden>编辑班级</button>
+            <button id="leave" type="button" class="ui-button remove-member" hidden>退出班级</button>
           </div>
           <h2 id="name" class="class-name" tabindex="-1"></h2>
           <p id="description" class="description"></p>
