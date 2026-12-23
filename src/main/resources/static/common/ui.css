@@ -77,6 +77,14 @@
   scroll-margin-top: 24px;
 }
 .ui-title { font-size: var(--title); }
+.ui-avatar {
+  width: 32px; height: 32px; flex: none; border-radius: 50%;
+  display: inline-grid; place-items: center; vertical-align: middle;
+  overflow: hidden; background: var(--mint); color: var(--deep);
+  font-weight: 600; font-size: .875rem; line-height: 1;
+}
+.ui-avatar:empty::before { content: attr(data-initial); }
+.ui-avatar img, .ui-avatar canvas { width: 100%; height: 100%; display: block; }
 .ui-heading { font-size: var(--heading); }
 .ui-bar { justify-content: space-between; }
 .ui-button {

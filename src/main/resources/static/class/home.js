@@ -96,6 +96,7 @@
         for (const member of matches) {
             const row = $('<tr>').appendTo(fragment);
             const name = $('<td>').text(member.displayName).appendTo(row);
+            name.prepend(ui.avatar(member));
             if (member.userId === state.user.id) $('<small class="self">我</small>').appendTo(name);
             $('<td>').text(role(member)).appendTo(row);
             if (!admin(state.current)) continue;
@@ -132,6 +133,7 @@
             state.user = data.user;
             state.canCreate = data.canCreate;
             $('#account').text(state.user?.displayName || '');
+            if (state.user) $('#account').prepend(ui.avatar(state.user));
             show('#profile,#logout', Boolean(state.user));
             show('#welcome', !state.user);
             show('#empty', false);
@@ -267,7 +269,8 @@
                 const {data: item} = await api('/api/classes', {method: 'POST', data});
                 state.classes.unshift(item);
                 directory();
-                activate(item, [{userId: state.user.id, displayName: state.user.displayName, role: item.role}]);
+                activate(item, [{userId: state.user.id, displayName: state.user.displayName,
+                    avatarUrl: state.user.avatarUrl, role: item.role}]);
             }
             editor.close();
             notify(editing ? '班级信息已保存。' : '班级已创建，你已成为本班管理员。');

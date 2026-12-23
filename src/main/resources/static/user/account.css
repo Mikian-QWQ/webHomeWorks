@@ -46,6 +46,19 @@
   .verification-row { grid-template-columns: minmax(0, 1fr); }
 }
 .auth-detail, .bind-info { color: var(--muted); margin-block: var(--space-4); }
+.profile-identity, .avatar-controls { display: flex; align-items: center; gap: var(--space-4); }
+.profile-identity { margin-bottom: var(--space-4); }
+.profile-identity #detail { margin: 4px 0 0; font-size: var(--small); }
+#detail span { display: inline-block; }
+#detail span::before { content: '·'; margin-inline: 6px; }
+@media (max-width: 480px) {
+  #detail span { display: block; }
+  #detail span::before { content: none; }
+}
+#avatar:empty { display: none; }
+#avatar .ui-avatar { width: 80px; height: 80px; font-size: 2rem; box-shadow: 0 0 0 3px white, 0 0 0 4px var(--line); }
+.avatar-controls { flex-wrap: wrap; gap: var(--space-2); }
+#avatarHint { margin: 8px 0 20px; color: var(--muted); font-size: .8125rem; }
 .device-code { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0; }
 .scan-time { font-variant-numeric: tabular-nums; margin-top: var(--space-4); color: var(--muted); }
 .scan-time [role=timer] { font-weight: 700; color: var(--brand); }

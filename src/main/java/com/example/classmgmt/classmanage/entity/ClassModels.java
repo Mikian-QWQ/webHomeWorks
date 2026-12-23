@@ -31,8 +31,10 @@ public final class ClassModels {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Classroom(Long id, String name, String description, String role, String inviteCode) {}
-    public record Member(Long userId, String displayName, String role) {}
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record Member(Long userId, String displayName, String role, String avatarUrl) {}
     public record Preview(Long id, String name) {}
-    public record Identity(Long id, String displayName) {}
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record Identity(Long id, String displayName, String avatarUrl) {}
     public record UserPermission(long id, String account, String displayName, boolean canCreate) {}
 }

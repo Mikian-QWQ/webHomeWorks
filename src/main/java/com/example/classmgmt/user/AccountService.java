@@ -26,7 +26,7 @@ public class AccountService {
     }
 
     record Credentials(String account, String password, String displayName) {}
-    record Profile(long id, String account, String displayName, @JsonIgnore String passwordVersion) {}
+    record Profile(long id, String account, String displayName, String avatarUrl, @JsonIgnore String passwordVersion) {}
     private record LoginRow(Profile profile, String hash) {}
 
     private String validate(Credentials input) {
@@ -88,18 +88,18 @@ public class AccountService {
         } catch (DuplicateKeyException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "该账号已被使用");
         }
-        return db.queryForObject("SELECT id, account, display_name, password_hash FROM user_account WHERE account=?",
+        return db.queryForObject("SELECT id, account, display_name, avatar_url, password_hash FROM user_account WHERE account=?",
                 this::profile, account);
     }
 
     private Profile profile(java.sql.ResultSet rs, int index) throws java.sql.SQLException {
         return new Profile(rs.getLong("id"), rs.getString("account"), rs.getString("display_name"),
-                version(rs.getString("password_hash")));
+                rs.getString("avatar_url"), version(rs.getString("password_hash")));
     }
 
     public Profile authenticate(Credentials input) {
         String account = validate(input);
-        var row = db.query("SELECT id, account, display_name, password_hash FROM user_account WHERE account=?",
+        var row = db.query("SELECT id, account, display_name, avatar_url, password_hash FROM user_account WHERE account=?",
                 (rs, i) -> new LoginRow(profile(rs, i), rs.getString("password_hash")), account)
                 .stream().findFirst().orElse(null);
         boolean valid = bcrypt.matches(input.password(), row == null || row.hash() == null ? dummyHash : row.hash());
@@ -108,7 +108,7 @@ public class AccountService {
     }
 
     public Profile find(long id) {
-        return db.query("SELECT id, account, display_name, password_hash FROM user_account WHERE id=?",
+        return db.query("SELECT id, account, display_name, avatar_url, password_hash FROM user_account WHERE id=?",
                 this::profile, id).stream().findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "请重新登录"));
     }

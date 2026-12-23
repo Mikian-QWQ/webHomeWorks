@@ -1,4 +1,5 @@
 """From project root after mvnw clean verify, run python e2e/run.py."""
+import base64
 import os
 from pathlib import Path
 import secrets
@@ -23,6 +24,7 @@ env = {k: v for k, v in os.environ.items() if not k.startswith(("GITHUB_", "DB_"
 server = subprocess.Popen([
     str(Path(os.environ["JAVA_HOME"]) / "bin/java"), "-Dfile.encoding=UTF-8", "-cp", cp, "e2e/Fixture.java",
     "--server.port=0", "--server.address=127.0.0.1", "--classes.creator-ids=1",
+    "--avatars.directory=target/e2e-avatars",
     "--spring.datasource.url=jdbc:h2:mem:browser;MODE=MySQL",
     "--spring.datasource.username=sa", "--spring.datasource.password=",
     "--spring.sql.init.mode=always", "--spring.sql.init.schema-locations=" + sql
@@ -249,6 +251,27 @@ def run(browser, url):
     expect(admin.locator("#members")).not_to_contain_text("示例同学")
     assert student.request.get(url + "/api/classes/1").status == 403
     if not baseline:
+        admin.locator("#profile").click()
+        expect(admin.locator("#chooseAvatar")).to_be_visible()
+        webp = admin.evaluate("""() => {
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            context.fillStyle = '#176654';
+            context.fillRect(0, 0, 300, 150);
+            return canvas.toDataURL('image/webp').split(',')[1];
+        }""")
+        photo = {"name": "avatar.webp", "mimeType": "image/webp", "buffer": base64.b64decode(webp)}
+        admin.locator("#avatarFile").set_input_files(photo)
+        admin.locator("#cancelAvatar").click()
+        expect(admin.locator("#saveAvatar")).to_be_hidden()
+        admin.locator("#avatarFile").set_input_files(photo)
+        admin.locator("#saveAvatar").click()
+        expect(admin.locator("#message")).to_contain_text("头像已更新")
+        admin.reload()
+        expect(admin.locator("#avatar img")).to_be_visible()
+        admin.locator("#profilePanel a[href='/#classes']").click()
+        expect(admin.locator("#account img")).to_be_visible()
+        expect(admin.locator("#members img")).to_be_visible()
         stale = admin.context.new_page()
         stale.goto(url)
         expect(stale.locator("#invite")).to_be_visible()

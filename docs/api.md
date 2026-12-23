@@ -2,7 +2,7 @@
 
 ## 请求与会话
 
-除健康检查和 OAuth 浏览器跳转外，成功响应使用 `{"data":...}`，业务错误使用 `{"code":"...","message":"..."}`。请求体使用 UTF-8 JSON。班级、用户的本地 ID 为正整数，Java 使用 `Long`，MySQL 使用 `BIGINT`。登录后的账号资料包含 `id`、`account`、`displayName`。班级上下文中的 `user` 只含 `id`、`displayName`，匿名时为 `null`。
+除健康检查、头像图片和 OAuth 浏览器跳转外，成功响应使用 `{"data":...}`，业务错误使用 `{"code":"...","message":"..."}`。除头像上传外，请求体使用 UTF-8 JSON。班级、用户的本地 ID 为正整数，Java 使用 `Long`，MySQL 使用 `BIGINT`。登录后的账号资料包含 `id`、`account`、`displayName`、`avatarUrl`。班级上下文中的 `user` 包含 `id`、`displayName` 和可选的 `avatarUrl`，匿名时为 `null`。
 
 所有写请求都要携带同一会话的 Cookie 与 `X-CSRF-TOKEN`，包括注册、登录和扫码轮询。`GET /api/auth/csrf` 的 `data.token` 和 `GET /api/classes/context` 的 `data.csrf` 对应同一个 `class.csrf`，两个响应都带 `X-Session-Version`。新页面通过公共请求方法管理令牌，手动联调时应在会话重建后重新获取。
 
@@ -15,7 +15,11 @@
 | POST /api/auth/register-and-login | 同上 | 201，账号资料，重建登录会话。注册页使用此接口 |
 | POST /api/auth/login | `account`、`password` | 200，账号资料，重建登录会话 |
 | GET /api/auth/me | 无 | 200，当前账号资料。未登录返回 401 |
+| POST /api/auth/avatar | multipart/form-data，字段 `file`，PNG 或 JPEG，最大 2 MB | 200，返回当前账号的新头像路径 `data.avatarUrl` |
+| GET /api/avatars/{name} | 使用服务端返回的路径 | 200，PNG 图片。未登录返回 401，文件不存在或无权查看返回 404 |
 | POST /api/auth/logout | 无 | 200，`data: true`，销毁会话 |
+
+账号页支持 JPG、PNG 和 WebP，浏览器先在本地居中裁剪并转成 PNG 再上传。服务端验证图片并重新编码，只保留 256 × 256 的头像。头像仅本人及当前同班成员可读。
 
 ## 邮箱与密码管理
 
@@ -72,7 +76,7 @@
 | GET /api/classes/{id} | 本班成员查询单个班级，字段和邀请码可见性与列表一致 |
 | POST /api/classes | 发 `{"name":"软件一班","description":"课程实验"}`。服务端按当前账号核对建班权限，201 返回班级和邀请码，创建者自动成为管理员 |
 | PATCH /api/classes/{id} | 管理员提交 `name` 和 `description` 中的至少一项。省略或 null 保留原值，空字符串可清空简介。班名 1 至 80 字，简介最多 255 字。成功返回 `{"data":true}` |
-| GET /api/classes/{id}/members | 本班成员可读，返回 userId、displayName、role |
+| GET /api/classes/{id}/members | 本班成员可读，返回 userId、displayName、role 和可选的 avatarUrl |
 | DELETE /api/classes/{id}/membership | 普通成员主动退出当前班级，身份取自会话。保留申请、消息和账号。管理员需先调整角色 |
 | DELETE /api/classes/{id}/members/{userId} | 管理员移除成员。最后一名管理员不能被移除，返回 409 |
 | POST /api/demo/identity/{id} | 仅 local 且显式开启 classes.demo-identities 的隔离联调环境。切换后重新读上下文取得新令牌，不能替换登录身份 |
@@ -87,7 +91,7 @@
 | DELETE /api/admin/users/{id} | `{"account":"student"}` 须与本地登录账号完全一致。禁止删除自己或班级唯一的管理员。成功返回 `{"data":true}` |
 | PUT /api/admin/users/{id}/creation | `{"allowed":true}` 授予建班权限，false 收回。不能收回超级管理员的建班权限 |
 | GET /api/admin/classes | 所有班级的 id、name、description、memberCount |
-| GET /api/admin/classes/{id}/members | 指定班级成员的 userId、displayName、role |
+| GET /api/admin/classes/{id}/members | 指定班级成员的 userId、displayName、role 和可选的 avatarUrl。图片仍受同班权限限制 |
 | PUT /api/admin/classes/{id}/members/{userId} | `{"role":"ADMIN"}` 或 `{"role":"MEMBER"}`，不能降级最后一名管理员 |
 | DELETE /api/admin/classes/{id} | `{"name":"软件一班"}` 须与当前班名完全一致。同一事务内删除本班申请、推送记录、成员关系和班级，保留用户账号 |
 

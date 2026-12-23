@@ -21,6 +21,15 @@
     }
 
     window.ui = {
+        avatar({displayName, avatarUrl}) {
+            const badge = $('<span class="ui-avatar" aria-hidden="true">')
+                .attr('data-initial', Array.from(displayName.trim())[0] || '人');
+            if (/^\/api\/avatars\/[0-9a-f-]{36}\.png$/.test(avatarUrl)) {
+                $('<img alt="" loading="lazy">').on('error', function () { this.remove(); })
+                    .attr('src', avatarUrl).appendTo(badge);
+            }
+            return badge;
+        },
         fields(form, extra = {}) {
             const inputs = $(form).find('input,textarea').on('input blur', event => check(event.target, true, extra));
             return {

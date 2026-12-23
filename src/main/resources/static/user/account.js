@@ -145,13 +145,84 @@
         fields.reset();
     }
 
+    function avatarEditor(profile) {
+        const choose = $('#chooseAvatar');
+        let pending;
+        function reset() {
+            pending = null;
+            $('#avatar').empty().append(ui.avatar(profile));
+            choose.find('span').text(profile.avatarUrl ? '更换头像' : '上传头像');
+            show('#chooseAvatar', true);
+            show('#saveAvatar,#cancelAvatar', false);
+        }
+        reset();
+        choose.on('click', () => $('#avatarFile')[0].click());
+        $('#avatarFile').on('change', async function () {
+            const file = this.files[0];
+            this.value = '';
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) return message('图片大小不能超过 2 MB。', true);
+            if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type))
+                return message('请选择 JPG、PNG 或 WebP 图片。', true);
+            ui.busy(choose, true);
+            let bitmap;
+            try {
+                bitmap = await createImageBitmap(file);
+                const canvas = document.createElement('canvas');
+                canvas.width = canvas.height = 256;
+                const {width, height} = bitmap;
+                const side = Math.min(width, height);
+                canvas.getContext('2d').drawImage(bitmap, (width - side) / 2, (height - side) / 2,
+                    side, side, 0, 0, 256, 256);
+                pending = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                if (!pending) throw new Error();
+                $('#avatar .ui-avatar').empty().append(canvas);
+                show('#chooseAvatar', false);
+                show('#saveAvatar,#cancelAvatar', true);
+                message('请确认头像预览，保存后同班同学可见。');
+                $('#saveAvatar').trigger('focus');
+            } catch {
+                message('无法读取这张图片，请重新选择。', true);
+            } finally {
+                bitmap?.close();
+                ui.busy(choose, false);
+            }
+        });
+        $('#cancelAvatar').on('click', () => {
+            reset();
+            message();
+            choose.trigger('focus');
+        });
+        $('#saveAvatar').on('click', async function () {
+            if (!pending) return;
+            const form = new FormData();
+            form.append('file', pending, 'avatar.png');
+            ui.busy(this, true);
+            $('#cancelAvatar').prop('disabled', true);
+            try {
+                const {data} = await post('/api/auth/avatar', form);
+                profile.avatarUrl = data.avatarUrl;
+                reset();
+                message('头像已更新。');
+                choose.trigger('focus');
+            } catch (e) {
+                message(e.responseJSON?.message || '头像保存失败，请重试。', true);
+            } finally {
+                ui.busy(this, false);
+                $('#cancelAvatar').prop('disabled', false);
+            }
+        });
+    }
+
     async function init() {
         show('#retry', false);
         try {
             const {data} = await api('/api/auth/me');
             if (!$('#profilePanel').length) return location.replace('/user/profile.html');
+            await api('/api/auth/csrf');
+            avatarEditor(data);
             $('#title').text(data.displayName);
-            $('#detail').text('账号 ' + data.account + ' · 用户编号 ' + data.id);
+            $('#detail').text('账号 ' + data.account).append($('<span>').text('用户编号 ' + data.id));
             show('#profilePanel', true);
             message('');
             api('/api/auth/email').done(({data: email}) => {
