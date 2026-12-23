@@ -1,9 +1,19 @@
+# Maven 构建产物、本地依赖缓存和项目导出包
 target/
 *.class
+/.m2/
+/class-management*.jar
+/class-management-*.zip
+/webHomeWorks-*.zip
+
+# IDE 工作区与编译输出
 .idea/
 .run/
 .vscode/
+/out/
 *.iml
+*.iws
+*.ipr
 .classpath
 .project
 .settings/
@@ -14,13 +24,18 @@ target/
 *.env.*
 !/.env.example
 
-# 浏览器回归测试的 Python 环境和缓存
+# 浏览器回归测试的 Python 环境、缓存、报告和登录状态
 .venv/
 venv/
 __pycache__/
 *.pyc
 *.pyo
 .pytest_cache/
+playwright/.auth/
+playwright-report/
+test-results/
+/e2e/.auth/
+/e2e/storage_state*.json
 
 # 本地或含密钥的 Spring profile 配置
 application-*.properties
@@ -77,7 +92,12 @@ oauth*.json
 token*.json
 cookies.txt
 
-# 本地数据库、日志、转储与临时文件
+# MySQL 客户端凭据与命令历史
+.my.cnf
+.mylogin.cnf
+.mysql_history
+
+# 本地数据库与备份，保留 database/ 下的建表、升级和示例脚本
 *.db
 *.sqlite
 *.sqlite3
@@ -87,9 +107,18 @@ cookies.txt
 *.sql.zip
 *.dump
 class_management.sql
+class_management_*.sql
+class_management-*.sql
 dump*.sql
+/backups/
+/database/backups/
+
+# 日志、JVM 崩溃报告与临时文件
 *.hprof
 *.log
+*.log.gz
+*.log.[0-9]*
+hs_err_pid*.mdmp
 logs/
 *.tmp
 *.swp
