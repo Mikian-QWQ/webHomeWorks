@@ -96,7 +96,7 @@
         for (const member of matches) {
             const row = $('<tr>').appendTo(fragment);
             const name = $('<td>').text(member.displayName).appendTo(row);
-            name.prepend(ui.avatar(member));
+            if (ui.avatar) name.prepend(ui.avatar(member));
             if (member.userId === state.user.id) $('<small class="self">我</small>').appendTo(name);
             $('<td>').text(role(member)).appendTo(row);
             if (!admin(state.current)) continue;
@@ -133,7 +133,7 @@
             state.user = data.user;
             state.canCreate = data.canCreate;
             $('#account').text(state.user?.displayName || '');
-            if (state.user) $('#account').prepend(ui.avatar(state.user));
+            if (state.user && ui.avatar) $('#account').prepend(ui.avatar(state.user));
             show('#profile,#logout', Boolean(state.user));
             show('#welcome', !state.user);
             show('#empty', false);
@@ -155,7 +155,10 @@
         } catch (error) {
             if (version !== state.version) return;
             if (error.status === 401) handle(error);
-            else empty('暂时无法读取班级', error.responseJSON.message);
+            else {
+                $('#summary').text('班级信息加载失败。');
+                empty('暂时无法读取班级', error.responseJSON?.message || '页面初始化失败，请刷新后重试。');
+            }
         } finally {
             show('#loading', false);
             ui.busy('#retry', false);

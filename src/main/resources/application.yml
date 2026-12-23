@@ -31,6 +31,9 @@ spring:
   web:
     resources:
       static-locations: classpath:/static/,classpath:/public/
+      cache:
+        cachecontrol:
+          no-cache: true
   datasource:
     url: ${DB_URL}
     username: ${DB_USER}

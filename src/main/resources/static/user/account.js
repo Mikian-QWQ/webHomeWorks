@@ -146,6 +146,11 @@
     }
 
     function avatarEditor(profile) {
+        if (typeof ui.avatar !== 'function') {
+            show('.avatar-controls', false);
+            $('#avatarHint').text('头像组件未更新，请按 Ctrl + F5 刷新页面。');
+            return;
+        }
         const choose = $('#chooseAvatar');
         let pending;
         function reset() {
@@ -237,7 +242,7 @@
                 if ($('#profilePanel').length) return location.replace('/user/login.html');
                 return render();
             }
-            message(e.responseJSON.message, true);
+            message(e.responseJSON?.message || '账号页面加载失败，请刷新后重试。', true);
             show('#retry', true);
         }
     }
