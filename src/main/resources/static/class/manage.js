@@ -38,6 +38,8 @@
         $('#account, #choices, #members, #code').empty();
         $('#empty').text('正在加载班级…').prop('hidden', false);
         const {data: context} = await api('/api/classes/context');
+        nav.sync(context);
+        nav.bindLogout();
         $('meta[name="_csrf"]').attr('content', context.csrf);
         if (context.samples.length) {
             const select = $('#identity').empty();
@@ -45,8 +47,6 @@
             if (!context.user) return switchTo(context.samples[0].id);
             select.val(context.user.id);
             show('#switch', true);
-        } else if (context.user) {
-            $('#account').text(context.user.displayName);
         }
         if (!context.user) {
             $('#empty').text('请先登录。若要本地测试，请按 README 初始化测试数据。');

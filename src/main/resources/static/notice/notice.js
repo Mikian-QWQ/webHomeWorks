@@ -10,7 +10,7 @@ let busy = false;
 function clearBoard() {
     selected = null;
     dialog.close();
-    $('#workspace,#profile,#logout,#welcome,#detail,#failure').prop('hidden', true);
+    $('#workspace,#welcome,#detail,#failure').prop('hidden', true);
     $('#items,#classroom,#viewer,#replies,#content,#heading,#author,#published,#count,#total,#who,#destination').empty();
     $('#publish,#respond').each(function () { this.reset(); });
     $('meta[name="_csrf"]').attr('content', '');
@@ -61,6 +61,8 @@ async function load() {
     $('#loading').prop('hidden', false);
     try {
         const {data: context} = await api('/api/classes/context');
+        nav.sync(context);
+        nav.bindLogout();
         $('meta[name="_csrf"]').attr('content', context.csrf);
         const viewer = $('#viewer').empty().prop('hidden', !context.samples.length);
         viewer.append(new Option('选择本地测试身份', ''));
@@ -72,7 +74,6 @@ async function load() {
             $('#welcome').prop('hidden', false);
             return;
         }
-        $('#profile,#logout').prop('hidden', !context.user || context.samples.length > 0);
         const classes = context.user ? (await api('/api/classes')).data : [];
         const select = $('#classroom').empty().prop('hidden', !classes.length);
         for (const item of classes) {
@@ -183,11 +184,6 @@ async function openNotice(id) {
 
 $('#retry').on('click', () => run(load));
 $('#refresh').on('click', () => run(load));
-$('#logout').on('click', () => run(async () => {
-    await api('/api/auth/logout', {method:'POST'});
-    clearBoard();
-    location.replace('/');
-}));
 window.addEventListener('pageshow', event => {
     if (event.persisted) location.reload();
 });

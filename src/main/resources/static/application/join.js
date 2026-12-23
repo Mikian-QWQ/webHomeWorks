@@ -14,13 +14,14 @@
     }
 
     function renderIdentity() {
-        $('#account').text(desk.current() ? desk.current().displayName : '');
+        nav.sync(desk.context());
+        nav.bindLogout();
         desk.identitySelect('#identity', async () => {
             preview = null;
             $('#previewBox').prop('hidden', true);
             $('#inviteCode').val('');
             notify('');
-            $('#account').text(desk.current() ? desk.current().displayName : '');
+            nav.sync(desk.context());
             await loadMine();
         });
     }

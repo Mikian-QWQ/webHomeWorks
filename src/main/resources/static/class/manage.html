@@ -8,8 +8,11 @@
   <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="manage.css">
+  <link rel="stylesheet" href="/common/ui.css">
   <script defer src="/webjars/jquery/3.7.1/jquery.min.js"></script>
   <script defer src="/common/api.js"></script>
+  <script defer src="/common/ui.js"></script>
+  <script defer src="/common/nav.js"></script>
   <script defer src="manage.js"></script>
 </head>
 <body>
@@ -21,7 +24,14 @@
   <a class="mx-3" href="/notice/index.html">公告</a>
   <a href="/">返回工作台</a>
   <label id="switch" hidden>测试身份 <select id="identity" class="form-select form-select-sm"></select></label>
-  <span id="account"></span>
+  <div class="app-user">
+    <span id="account"></span>
+    <a class="inbox-link" href="/message/messages.html" aria-label="我的收件箱" title="我的收件箱">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+    </a>
+    <a class="ui-link" href="/user/profile.html" id="profile" hidden>我的账号</a>
+    <button class="ui-button" type="button" id="logout" hidden>退出登录</button>
+  </div>
 </nav></header>
 <main class="wrap">
   <div class="heading"><h1>我的班级</h1>
