@@ -18,9 +18,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = {
     "spring.datasource.url=jdbc:h2:mem:notices;MODE=MySQL;DB_CLOSE_DELAY=-1",
     "spring.datasource.username=sa", "spring.datasource.password=", "spring.sql.init.mode=always",
-    "push.channel=SIMULATED", "push.retry-initial-delay-ms=3600000",
+    "push.channel=SIMULATED", "push.retry-initial-delay-ms=3600000", "classes.super-admin-id=2",
     "spring.sql.init.schema-locations=file:database/01_user.sql,file:database/02_class.sql,"
-        + "file:database/05_push.sql,file:database/06_notice.sql,file:database/07_user_auth.sql",
+        + "file:database/07_user_auth.sql,file:database/03_student_no.sql,file:database/04_application.sql,"
+        + "file:database/05_push.sql,file:database/06_notice.sql,file:database/08_third_party_auth.sql,"
+        + "file:database/09_account_email.sql,file:database/10_class_creator.sql",
     "spring.sql.init.data-locations=file:database/local/01_demo.sql"
 })
 @AutoConfigureMockMvc
@@ -93,6 +95,59 @@ class NoticeTests {
         }
         assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM notice_reply",Integer.class));
         assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM notice_read",Integer.class));
+    }
+
+    @Test @Transactional
+    void classRoleAndMembershipControlPublishingAndRecipients() throws Exception {
+        String root = login(2);
+        mvc.perform(get(LIST).session(session)).andExpect(status().isForbidden());
+        mvc.perform(post(API).session(session).header(HEADER,root).contentType("application/json").content(POST))
+            .andExpect(status().isForbidden());
+        String member = "/api/admin/classes/12/members/4";
+        mvc.perform(put(member).session(session).header(HEADER,root).contentType("application/json")
+            .content("{\"role\":\"ADMIN\"}")).andExpect(status().isOk());
+        mvc.perform(post(API).session(session).header(HEADER,login(4)).contentType("application/json").content(POST))
+            .andExpect(status().isCreated());
+        mvc.perform(put(member).session(session).header(HEADER,login(2)).contentType("application/json")
+            .content("{\"role\":\"MEMBER\"}")).andExpect(status().isOk());
+        String token = login(4);
+        mvc.perform(post(API).session(session).header(HEADER,token).contentType("application/json").content(POST))
+            .andExpect(status().isForbidden());
+        mvc.perform(get(LIST).session(session)).andExpect(status().isOk());
+        mvc.perform(delete("/api/classes/12/membership").session(session).header(HEADER,token))
+            .andExpect(status().isOk());
+        mvc.perform(get(LIST).session(session)).andExpect(status().isForbidden());
+        long id = publish();
+        assertEquals(java.util.List.of(1L), db.queryForList(
+            "SELECT recipient_id FROM push_log WHERE event_type='NOTICE' AND event_id=?", Long.class, id));
+    }
+
+    @Test @Transactional
+    void accountDeletionKeepsHistoryUntilClassIsDissolved() throws Exception {
+        db.update("UPDATE user_account SET account='owner', password_hash='hash' WHERE id=1");
+        String path = API + "/" + publish();
+        mvc.perform(post(path+"/replies").session(session).header(HEADER,login(1))
+            .contentType("application/json").content("{\"body\":\"补充说明\"}")).andExpect(status().isCreated());
+        mvc.perform(put(path+"/read").session(session).header(HEADER,login(4))).andExpect(status().isOk());
+        String root = login(2);
+        mvc.perform(put("/api/admin/classes/12/members/4").session(session).header(HEADER,root)
+            .contentType("application/json").content("{\"role\":\"ADMIN\"}")).andExpect(status().isOk());
+        mvc.perform(delete("/api/admin/users/1").session(session).header(HEADER,root)
+            .contentType("application/json").content("{\"account\":\"owner\"}")).andExpect(status().isOk());
+        assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM notice_read WHERE user_id=1", Integer.class));
+        login(4);
+        mvc.perform(get(LIST).session(session)).andExpect(jsonPath("$.data.items[0].author").value("已注销用户"))
+            .andExpect(jsonPath("$.data.unreadCount").value(0));
+        mvc.perform(get(path).session(session)).andExpect(jsonPath("$.data.author").value("已注销用户"))
+            .andExpect(jsonPath("$.data.body").value("周五"));
+        mvc.perform(get(path+"/replies").session(session)).andExpect(jsonPath("$.data[0].author").value("已注销用户"))
+            .andExpect(jsonPath("$.data[0].body").value("补充说明"));
+        mvc.perform(delete("/api/admin/classes/12").session(session).header(HEADER,login(2))
+            .contentType("application/json").content("{\"name\":\"软件工程甲班\"}")).andExpect(status().isOk());
+        mvc.perform(get(path).session(session)).andExpect(status().isNotFound());
+        for (String table : new String[]{"notice", "notice_reply", "notice_read", "notice_event"}) {
+            assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM " + table, Integer.class), table);
+        }
     }
 
     @Test @Transactional

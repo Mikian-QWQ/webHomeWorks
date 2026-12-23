@@ -159,9 +159,9 @@ pushService.queueNotice(classId, noticeId);
 | A → C、D | `isAdmin(12L, 1L)` 和 `isMember(12L, 1L)` | 都返回 true，管理员也属于本班。针对乙班分别判断 |
 | C → D | `queueNotice(12L, 90L)` | 事务内记录待推送任务，提交后发送，重复事件去重 |
 
-### 后续模块的接口草案
+### 入班、审批与公告示例
 
-入班、审批和推送接口已实现。以下公告查询仍为草案。
+公告发布、阅读和回复接口见[公告模块说明](notice-backend.md#接口联调)。
 
 ```http
 POST /api/applications
@@ -173,7 +173,7 @@ PATCH /api/applications/81
 200 {"data":{"id":81,"classId":12,"status":"APPROVED"}}
 
 GET /api/notices?classId=12&page=1&size=10
-200 {"data":{"items":[],"total":0}}
+200 {"data":{"items":[],"total":0,"unreadCount":0,"page":1,"size":10}}
 ```
 
 ## 公共前端接入
@@ -204,4 +204,4 @@ function saveDescription(classId, description) {
 - 仅当 403 带有 `X-CSRF-Invalid: true` 且已有会话版本时，公共模块才刷新令牌。版本一致时最多重试一次。若版本变化，前端返回 401 和 `SESSION_CHANGED`，调用方应停止旧操作并清理私有内容。业务权限不足和网络失败均不会自动重放写请求。
 - [公共样式](../src/main/resources/static/common/ui.css) 提供 `ui-button`、`ui-panel`、`ui-badge`、`ui-table`、`ui-dialog`、`ui-alert`、`ui-empty`、`ui-skeleton` 等类。按区域显示加载和错误状态，使用 `.text()` 展示用户输入及错误消息。
 - 新模块沿用 UTF-8 JSON 约定。参数错误返回 400，未登录返回 401，越权返回 403，业务冲突返回 409。接口变更应在 PR 说明字段和受影响的调用方。
-- 完整数据库脚本顺序见 [README](../README.md#3-准备数据库)。升级时核对 03（学号）、04（申请）、05（推送）和 10（建班授权）。
+- 完整数据库脚本顺序见 [README](../README.md#3-准备数据库)。升级时核对 03（学号）、04（申请）、05（推送）、06（公告）和 10（建班授权）。

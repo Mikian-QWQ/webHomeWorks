@@ -29,7 +29,8 @@ public interface NoticeMapper {
     long count(long classId, long actor, boolean unreadOnly);
 
     @Select("""
-        SELECT n.id, n.title, (SELECT u.display_name FROM user_account u WHERE u.id = n.author_id) AS author,
+        SELECT n.id, n.title,
+               COALESCE((SELECT u.display_name FROM user_account u WHERE u.id = n.author_id), '已注销用户') AS author,
                n.created_at, (r.user_id IS NULL) AS unread,
                (SELECT COUNT(*) FROM notice_reply p WHERE p.notice_id = n.id) AS replyCount
         """ + LIST_FROM + """
@@ -42,8 +43,8 @@ public interface NoticeMapper {
     Long classId(long id);
 
     @Select("""
-        SELECT n.id, n.class_id, n.title, n.body, u.display_name, n.created_at
-        FROM notice n JOIN user_account u ON u.id = n.author_id WHERE n.id = #{id}
+        SELECT n.id, n.class_id, n.title, n.body, COALESCE(u.display_name, '已注销用户') AS author, n.created_at
+        FROM notice n LEFT JOIN user_account u ON u.id = n.author_id WHERE n.id = #{id}
         """)
     Detail detail(long id);
 
@@ -54,8 +55,8 @@ public interface NoticeMapper {
     void markRead(long id, long actor);
 
     String REPLIES = """
-        SELECT p.id, p.body, u.display_name, p.created_at
-        FROM notice_reply p JOIN user_account u ON u.id = p.author_id
+        SELECT p.id, p.body, COALESCE(u.display_name, '已注销用户') AS author, p.created_at
+        FROM notice_reply p LEFT JOIN user_account u ON u.id = p.author_id
         """;
 
     @Select(REPLIES + " WHERE p.notice_id = #{id} ORDER BY p.id")

@@ -17,11 +17,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = {
     "spring.datasource.url=jdbc:h2:mem:notice_login;MODE=MySQL",
     "spring.datasource.username=sa", "spring.datasource.password=",
-    "spring.sql.init.mode=always", "classes.creator-ids=1",
+    "spring.sql.init.mode=always", "classes.super-admin-id=1",
     "push.channel=SIMULATED", "push.retry-initial-delay-ms=3600000",
     "spring.sql.init.schema-locations=file:database/01_user.sql,file:database/02_class.sql,"
         + "file:database/07_user_auth.sql,file:database/03_student_no.sql,file:database/04_application.sql,"
-        + "file:database/05_push.sql,file:database/06_notice.sql,file:database/08_third_party_auth.sql,file:database/09_account_email.sql"
+        + "file:database/05_push.sql,file:database/06_notice.sql,file:database/08_third_party_auth.sql,"
+        + "file:database/09_account_email.sql,file:database/10_class_creator.sql"
 })
 @AutoConfigureMockMvc
 class NoticeLoginTests {
