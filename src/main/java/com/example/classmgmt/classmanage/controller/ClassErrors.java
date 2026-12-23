@@ -10,7 +10,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.server.ResponseStatusException;
 
-@RestControllerAdvice(assignableTypes = {ClassController.class, SampleController.class})
+@RestControllerAdvice(assignableTypes = {ClassController.class, SampleController.class, AdminController.class})
 public class ClassErrors {
     @ExceptionHandler(ResponseStatusException.class)
     ResponseEntity<Map<String, String>> rejected(ResponseStatusException ex) {
@@ -22,12 +22,12 @@ public class ClassErrors {
                        MethodArgumentTypeMismatchException.class, HandlerMethodValidationException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     Map<String, String> invalid() {
-        return Map.of("code", "INVALID_INPUT", "message", "请检查编号并提供有效的班级信息，班名为 1 至 80 字，简介最多 255 字。");
+        return Map.of("code", "INVALID_INPUT", "message", "请检查编号、班级名称或权限设置。");
     }
 
     @ExceptionHandler(DataAccessException.class)
     @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
     Map<String, String> unavailable() {
-        return Map.of("code", "DATABASE_UNAVAILABLE", "message", "暂时无法访问班级数据，请检查数据库连接和 建表脚本。");
+        return Map.of("code", "DATABASE_UNAVAILABLE", "message", "暂时无法访问班级数据，请检查数据库连接和建表脚本（含 10_class_creator.sql）。");
     }
 }

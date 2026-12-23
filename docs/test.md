@@ -1,5 +1,11 @@
 # 验证记录
 
+## 2026-12-23 超级管理员与账号管理
+
+在 `feature-class` 上使用 JDK 17 执行 `sh mvnw -o clean verify`，74 项测试全部通过。[AdminTests](../src/test/java/com/example/classmgmt/AdminTests.java) 覆盖超级管理员鉴权、建班授权、班内角色、主动退出、解散班级和删除账号。删除账号用例检查登录名确认、关联记录清理、旧会话失效、班级转交和事务回滚。
+
+使用独立 Chrome 会话和临时 H2 内存库，验证了 6 号测试账号从工作台进入权限管理、授予和收回建班权限、管理成员、解散班级以及删除本地账号的流程。删除测试未连接日常开发用的 MySQL。
+
 ## 2026-12-17 邮箱验证和密码管理
 
 在 `feature-class` 上使用 JDK 17 和 Maven Wrapper。首次联网缓存邮件组件后，`.\mvnw.cmd -o clean verify` 通过 8 个测试类共 52 项测试，失败、错误和跳过均为 0。

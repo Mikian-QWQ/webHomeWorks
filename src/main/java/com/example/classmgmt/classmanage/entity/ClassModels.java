@@ -34,4 +34,5 @@ public final class ClassModels {
     public record Member(Long userId, String displayName, String role) {}
     public record Preview(Long id, String name) {}
     public record Identity(Long id, String displayName) {}
+    public record UserPermission(long id, String account, String displayName, boolean canCreate) {}
 }

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Duration;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -15,13 +16,17 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class GithubHttpClient implements GithubClient {
     private static final String LOGIN = "https://github.com/login/";
     private static final String TOKEN = "oauth/access_token";
-    private final String clientId = System.getenv("GITHUB_CLIENT_ID");
-    private final String secret = System.getenv("GITHUB_CLIENT_SECRET");
-    private final String redirect = System.getenv().getOrDefault("GITHUB_REDIRECT_URI",
-            "http://localhost:8080/api/auth/github/callback");
+    private final String clientId;
+    private final String secret;
+    private final String redirect;
     private final RestClient http;
 
-    public GithubHttpClient() {
+    public GithubHttpClient(@Value("${GITHUB_CLIENT_ID:}") String clientId,
+                            @Value("${GITHUB_CLIENT_SECRET:}") String secret,
+                            @Value("${GITHUB_REDIRECT_URI:}") String redirect) {
+        this.clientId = clientId;
+        this.secret = secret;
+        this.redirect = redirect.isBlank() ? "http://localhost:8080/api/auth/github/callback" : redirect;
         var factory = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(3)).followRedirects(HttpClient.Redirect.NEVER).build());
         factory.setReadTimeout(Duration.ofSeconds(5));
