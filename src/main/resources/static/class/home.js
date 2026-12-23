@@ -120,6 +120,13 @@
         ui.busy('#reload', false);
         details();
         roster();
+        const content = document.querySelector('.workspace .content');
+        if (content && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            content.classList.remove('is-switching');
+            void content.offsetWidth;
+            content.classList.add('is-switching');
+            content.addEventListener('animationend', () => content.classList.remove('is-switching'), {once: true});
+        }
     }
 
     async function load() {

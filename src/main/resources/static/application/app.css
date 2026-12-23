@@ -19,10 +19,12 @@
   align-items: center;
   gap: var(--space-3);
   margin-left: auto;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-height: 44px;
+  white-space: nowrap;
   font-size: var(--small);
 }
-.app-user > span { max-width: 12em; font-weight: 600; }
+.app-user > span { display: inline-flex; align-items: center; gap: var(--space-2); max-width: 12em; font-weight: 600; }
 .app-identity {
   display: flex;
   align-items: center;
@@ -69,7 +71,7 @@
 .app-preview h3 { margin: 0; font-size: var(--text); }
 .app-preview .ui-button { margin-top: var(--space-3); }
 .app-main #mineList { margin-top: var(--space-4); }
-.inbox-bar { align-items: flex-start; }
+.inbox-bar { align-items: center; }
 .mail-list {
   display: grid;
   gap: var(--space-3);
