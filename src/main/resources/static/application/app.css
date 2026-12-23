@@ -69,6 +69,37 @@
 .app-preview h3 { margin: 0; font-size: var(--text); }
 .app-preview .ui-button { margin-top: var(--space-3); }
 .app-main #mineList { margin-top: var(--space-4); }
+.inbox-bar { align-items: flex-start; }
+.mail-list {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.mail-item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  background: var(--paper);
+}
+.mail-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.mail-source {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--mint);
+  color: var(--deep);
+  font-size: .8125rem;
+  font-weight: 600;
+}
+.mail-time { color: var(--muted); font-size: var(--small); font-variant-numeric: tabular-nums; }
+.mail-title { margin: var(--space-2) 0 0; font-size: 1.05rem; color: var(--ink); }
+.mail-content { margin: var(--space-2) 0 0; color: var(--ink); white-space: pre-wrap; }
 .mine-item {
   border: 1px solid var(--line);
   border-radius: var(--radius);

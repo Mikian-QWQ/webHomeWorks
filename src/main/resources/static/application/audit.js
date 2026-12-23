@@ -17,7 +17,7 @@
 
     function setBusy(value) {
         busy = value;
-        $('#reload, #viewMessages, #statusFilter, #classSelect, .action-btn').prop('disabled', value);
+        $('#reload, #statusFilter, #classSelect, .action-btn').prop('disabled', value);
     }
 
     function showLogin() {
@@ -155,9 +155,6 @@
     $('#reload').on('click', () => {
         notify('');
         loadApplications();
-    });
-    $('#viewMessages').on('click', () => {
-        location.href = '/message/messages.html?classId=' + currentClassId;
     });
     $('#prevPage').on('click', () => {
         if (page > 1) {

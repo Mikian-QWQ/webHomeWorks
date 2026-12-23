@@ -314,6 +314,22 @@ class ApplicationWorkflowTests {
             .andExpect(status().isOk())
             .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
                 .string(org.hamcrest.Matchers.containsString("/application/join.html")));
+        for (String page : new String[]{
+            "/index.html", "/application/join.html", "/application/audit.html",
+            "/message/messages.html"}) {
+            mvc.perform(get(page))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                    .string(org.hamcrest.Matchers.containsString("class=\"inbox-link\"")))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                    .string(org.hamcrest.Matchers.containsString("href=\"/message/messages.html\"")));
+        }
+        mvc.perform(get("/message/messages.html"))
+            .andExpect(status().isOk())
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                .string(org.hamcrest.Matchers.containsString("我的收件箱")))
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                .string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("模拟渠道"))));
     }
 
     @Test
