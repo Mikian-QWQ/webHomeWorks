@@ -1,6 +1,7 @@
 package com.example.classmgmt.classmanage.controller;
 
 import com.example.classmgmt.classmanage.entity.ClassModels.*;
+import com.example.classmgmt.classmanage.service.AdminService;
 import com.example.classmgmt.classmanage.service.ClassService;
 import com.example.classmgmt.classmanage.service.ClassSession;
 import jakarta.validation.Valid;
@@ -11,24 +12,29 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/classes")
 public class ClassController {
     private final ClassSession session;
     private final ClassService classes;
+    private final AdminService admin;
 
-    public ClassController(ClassSession session, ClassService classes) {
+    public ClassController(ClassSession session, ClassService classes, AdminService admin) {
         this.session = session;
         this.classes = classes;
+        this.admin = admin;
     }
 
-    record Context(Identity user, boolean canCreate, List<Identity> samples, String csrf) {}
+    record Context(Identity user, boolean canCreate, boolean superAdmin, List<Identity> samples, String csrf) {}
 
     @GetMapping("/context")
     public ResponseEntity<Map<String, Context>> context() {
         Identity user = session.current();
-        Context data = new Context(user, user != null && classes.canCreate(user.id()), session.samples(), session.token());
+        boolean signedIn = user != null && session.signedIn();
+        Context data = new Context(user, signedIn && admin.canCreate(user.id()),
+            signedIn && admin.isSuperAdmin(user.id()), session.samples(), session.token());
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(Map.of("data", data));
     }
 
@@ -47,6 +53,7 @@ public class ClassController {
     public Map<String, Classroom> create(@Valid @RequestBody Settings settings,
             @RequestHeader(value = "X-CSRF-TOKEN", required = false) String token) {
         long actor = session.currentUserId();
+        if (!session.signedIn()) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "请先登录。");
         session.checkToken(token);
         return Map.of("data", classes.create(actor, settings));
     }
@@ -63,6 +70,15 @@ public class ClassController {
     @GetMapping("/{id}/members")
     public Map<String, List<Member>> members(@PathVariable @Positive long id) {
         return Map.of("data", classes.members(id, session.currentUserId()));
+    }
+
+    @DeleteMapping("/{id}/membership")
+    public Map<String, Boolean> leave(@PathVariable @Positive long id,
+            @RequestHeader(value = "X-CSRF-TOKEN", required = false) String token) {
+        long actor = session.currentUserId();
+        session.checkToken(token);
+        classes.leave(id, actor);
+        return Map.of("data", true);
     }
 
     @DeleteMapping("/{id}/members/{userId}")

@@ -1,5 +1,7 @@
 classes:
+  super-admin-id: ${SUPER_ADMIN_ID:}
   creator-ids: ${CLASS_CREATOR_IDS:}
+  demo-identities: ${CLASSES_DEMO_IDENTITIES:false}
 push:
   channel: ${PUSH_CHANNEL:SIMULATED}
   max-attempts: ${PUSH_MAX_ATTEMPTS:3}
@@ -16,8 +18,10 @@ server:
         same-site: lax
         http-only: true
   address: 127.0.0.1
-  port: 8080
+  port: ${SERVER_PORT:8080}
 spring:
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:}
   application:
     name: class-management
   web:

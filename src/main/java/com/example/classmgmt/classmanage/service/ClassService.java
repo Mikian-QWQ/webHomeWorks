@@ -6,8 +6,6 @@ import java.security.SecureRandom;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.Set;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,15 +17,11 @@ public class ClassService {
     private static final String SYMBOLS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private final SecureRandom random = new SecureRandom();
     private final ManagementMapper mapper;
-    private final Set<Long> creators;
+    private final AdminService admin;
 
-    public ClassService(ManagementMapper mapper, @Value("${classes.creator-ids:}") Set<Long> creators) {
+    public ClassService(ManagementMapper mapper, AdminService admin) {
         this.mapper = mapper;
-        this.creators = creators;
-    }
-
-    public boolean canCreate(Long userId) {
-        return userId != null && creators.contains(userId);
+        this.admin = admin;
     }
 
     public List<Classroom> mine(long userId) {
@@ -66,7 +60,7 @@ public class ClassService {
 
     @Transactional
     public Classroom create(long actor, Settings settings) {
-        if (!canCreate(actor)) throw forbidden();
+        if (!admin.canCreate(actor)) throw forbidden();
         for (int attempt = 0; attempt < 5; attempt++) {
             String code = newCode();
             try {
@@ -109,6 +103,17 @@ public class ClassService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "班级必须保留至少一名管理员。");
         }
         mapper.remove(classId, target);
+    }
+
+    @Transactional
+    public void leave(long classId, long actor) {
+        if (mapper.lockClass(classId) == null) throw forbidden();
+        String role = mapper.role(classId, actor);
+        if (role == null) throw forbidden();
+        if (!"MEMBER".equals(role)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "请先由超级管理员将你的角色调整为普通成员。");
+        }
+        mapper.remove(classId, actor);
     }
 
     private void requireAdminForUpdate(long classId, long actor) {

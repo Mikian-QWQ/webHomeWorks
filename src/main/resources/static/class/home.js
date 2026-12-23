@@ -30,7 +30,7 @@
         state.members = [];
         editor.close();
         confirm.close();
-        show('#workspace,#profile,#logout,#create,#empty,#welcome,#invite,#edit', false);
+        show('#workspace,#profile,#logout,#create,#permissions,#empty,#welcome,#invite,#edit,#leave', false);
         $('#choices,#members,#name,#description,#code,#account,#role,#count').empty();
     }
 
@@ -76,6 +76,7 @@
         $('#description').text(item.description || '暂无班级简介');
         $('#code').text(admin(item) ? item.inviteCode : '');
         show('#invite,#edit,#actions', admin(item));
+        show('#leave', item.role === 'MEMBER');
         $('#choices .choice').each(function () {
             this.setAttribute('aria-current', String(Number(this.dataset.id) === item.id));
         });
@@ -135,6 +136,7 @@
             show('#welcome', !state.user);
             show('#empty', false);
             show('#create', Boolean(data.canCreate));
+            show('#permissions', Boolean(data.superAdmin));
             $('#summary').text(!state.user ? '查看班级信息与成员名单。' : data.canCreate
                 ? '管理班级信息、邀请码与成员名单。' : '查看你所在的班级与成员名单。');
             if (!state.user) return;
@@ -190,10 +192,13 @@
             if (!valid()) return;
             state.members = data;
             const me = data.find(m => m.userId === state.user.id);
-            if (me && !admin(me) && admin(state.current)) {
-                state.current.role = me.role;
-                delete state.current.inviteCode;
-                details();
+            if (me && me.role !== state.current.role) {
+                if (admin(me)) detail();
+                else {
+                    state.current.role = me.role;
+                    delete state.current.inviteCode;
+                    details();
+                }
             }
             roster();
         } catch (error) {
@@ -268,16 +273,26 @@
             notify(editing ? '班级信息已保存。' : '班级已创建，你已成为本班管理员。');
         });
     });
-    $('#members').on('click', '.remove-member', function () {
-        removing = state.members.find(member => member.userId === Number(this.dataset.id));
-        $('#question').text('将“' + removing.displayName + '”移出“' + state.current.name + '”后，该成员将失去本班访问权限。');
+    function confirmRemoval(member) {
+        removing = member;
+        $('#removeTitle').text(member ? '确认移除成员？' : '确认退出班级？');
+        $('#remove').text(member ? '确认移除' : '确认退出');
+        $('#question').text(member
+            ? '将“' + member.displayName + '”移出“' + state.current.name + '”后，该成员将失去本班访问权限。'
+            : '退出“' + state.current.name + '”后将无法再查看本班名单。重新加入需要再次申请。');
         $('#confirm [role=alert]').empty();
         confirm.showModal();
+    }
+    $('#leave').on('click', () => confirmRemoval(null));
+    $('#members').on('click', '.remove-member', function () {
+        const member = state.members.find(m => m.userId === Number(this.dataset.id));
+        if (member) confirmRemoval(member);
     });
     $('#remove').on('click', () => submit(confirm, '#remove', async () => {
         const id = state.current.id;
         try {
-            await api(path(id) + '/members/' + removing.userId, {method: 'DELETE'});
+            const suffix = removing ? '/members/' + removing.userId : '/membership';
+            await api(path(id) + suffix, {method: 'DELETE'});
         } catch (error) {
             if (error.status !== 404) throw error;
             confirm.close();
@@ -288,13 +303,13 @@
         confirm.close();
         state.memberRequest++;
         ui.busy('#reload', false);
-        if (removing.userId === state.user.id) dropClass(id);
+        if (!removing || removing.userId === state.user.id) dropClass(id);
         else {
             state.members = state.members.filter(member => member.userId !== removing.userId);
             roster();
         }
         $(state.current ? '#membersTitle' : '#retry').trigger('focus');
-        notify('已移除“' + removing.displayName + '”。');
+        notify(removing ? '已移除“' + removing.displayName + '”。' : '已退出班级。');
     }));
 
     $('#choices').on('click', '.choice', function () {

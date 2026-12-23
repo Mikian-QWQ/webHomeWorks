@@ -39,12 +39,12 @@ async function signIn(form) {
 
 ## 本地启用 GitHub 登录
 
-07 和 08 的账号功能不依赖 03–06。已执行 03–06 的库可以直接保留原结构和数据。整组联调时仍需按 [README](../README.md) 补齐学号、审批、推送和公告脚本。
+07 和 08 的账号功能不依赖 03–06。已执行 03–06 的库可以直接保留原结构和数据。完整建表顺序见 [README](../README.md#3-准备数据库)。
 
 1. 已有库先确认 `user_account` 中存在 `account` 和 `password_hash`。若已完成 07，在项目根目录打开 MySQL 客户端，选择 `class_management` 后执行 `SOURCE database/08_third_party_auth.sql`。使用 `SHOW CREATE TABLE third_party_account;` 核对外键和两个唯一约束。
 2. 在 GitHub OAuth App 设置中启用 Device Flow，将 Authorization callback URL 登记为 `http://localhost:8080/api/auth/github/callback`。扫码使用 GitHub 官方设备验证页，浏览器授权使用已登记的回调地址。
-3. 在应用进程环境中设置 `GITHUB_CLIENT_ID` 与 `GITHUB_CLIENT_SECRET`。本地使用默认回调时省略 `GITHUB_REDIRECT_URI`，不要设为空字符串。Java 直接读取进程环境变量，仓库里的 [.env.example](../.env.example) 仅列出变量名称和用途。
-4. 停止旧实例，从项目根目录运行 `.\mvnw.cmd clean spring-boot:run`。电脑端始终使用 `localhost` 访问，避免切换主机名后丢失会话。普通账号登录不依赖 GitHub 或 `local` 演示身份。
+3. 在项目根目录的 `.env` 中填写 `GITHUB_CLIENT_ID` 和 `GITHUB_CLIENT_SECRET`，格式见 [.env.example](../.env.example)。使用默认回调时保留 `GITHUB_REDIRECT_URI` 的注释即可。系统环境变量优先于文件中的同名配置。
+4. 按 [README](../README.md#4-启动应用) 重启应用。电脑端始终使用 `localhost` 访问，避免切换主机名后丢失会话。普通账号登录不依赖 GitHub 或 `local` 演示身份。
 
 ### 手机扫码
 
@@ -74,7 +74,11 @@ async function signIn(form) {
 - 首次授权时，第三方身份只保存在服务端 Session。待绑定身份有效期 10 分钟，最多提交 5 次绑定请求。浏览器通过 `GET /api/auth/github/pending` 读取展示名称，无需提交 GitHub ID 或目标用户 ID。
 - 已有账号通过 `POST /api/auth/github/bind` 验证本地账号密码。新账号通过 `POST /api/auth/github/register` 在同一事务内完成注册和绑定。任一方向发生重复绑定均返回 409，事务回滚。点击取消会调用 `POST /api/auth/github/cancel`。
 - 绑定提交成功或识别到已绑定身份后，服务端销毁原会话，创建新会话并写入 Long 类型的 `userId`。退出后再次扫码应登录同一本地账号。数据库只保存身份映射，不保存 GitHub 访问令牌。
-- 其他模块注入 `CurrentUser` 并调用 `currentUserId()`。建班资格取决于 `CLASS_CREATOR_IDS`，班内管理权限取决于 `class_member`。GitHub 授权不会额外授予权限。
+- 其他模块注入 `CurrentUser` 并调用 `currentUserId()`。超级管理员由 `SUPER_ADMIN_ID` 指定，其他账号的建班资格通过“权限管理”授予，班内管理权限取决于 `class_member`。GitHub 授权不会额外授予权限。
+
+## 删除本地账号
+
+超级管理员在“我的班级 → 权限管理 → 账号管理”中选中目标账号，点击“删除账号”并输入完整登录账号。删除后，原密码无法再登录，已有会话在下次请求 API 时失效。系统会清除本地保存的邮箱和 GitHub 绑定，外部邮箱和 GitHub 账号不受影响。再次使用该 GitHub 身份授权时，需要重新绑定或注册本地账号。
 
 ## 常见问题
 

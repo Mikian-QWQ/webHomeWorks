@@ -67,14 +67,31 @@
 
 | HTTP 请求 | 内容与权限 |
 | --- | --- |
-| GET /api/classes/context | 返回 user、canCreate、samples 和 csrf。user 可为 null，samples 在正式环境为空 |
+| GET /api/classes/context | 返回 user、canCreate、superAdmin、samples 和 csrf。user 可为 null，samples 在正式环境为空 |
 | GET /api/classes | 本人所在班级的 id、name、description 和 role。仅本班 ADMIN 可以看到 inviteCode |
 | GET /api/classes/{id} | 本班成员查询单个班级，字段和邀请码可见性与列表一致 |
-| POST /api/classes | 发 `{"name":"软件一班","description":"课程实验"}`。建班资格由服务器配置，201 返回班级和邀请码，创建者自动成为管理员 |
+| POST /api/classes | 发 `{"name":"软件一班","description":"课程实验"}`。服务端按当前账号核对建班权限，201 返回班级和邀请码，创建者自动成为管理员 |
 | PATCH /api/classes/{id} | 管理员提交 `name` 和 `description` 中的至少一项。省略或 null 保留原值，空字符串可清空简介。班名 1 至 80 字，简介最多 255 字。成功返回 `{"data":true}` |
 | GET /api/classes/{id}/members | 本班成员可读，返回 userId、displayName、role |
+| DELETE /api/classes/{id}/membership | 普通成员主动退出当前班级，身份取自会话。保留申请、消息和账号。管理员需先调整角色 |
 | DELETE /api/classes/{id}/members/{userId} | 管理员移除成员。最后一名管理员不能被移除，返回 409 |
 | POST /api/demo/identity/{id} | 仅 local 且显式开启 classes.demo-identities 的隔离联调环境。切换后重新读上下文取得新令牌，不能替换登录身份 |
+
+### 超级管理员接口
+
+入口为 `/class/admin.html`。仅允许 `SUPER_ADMIN_ID` 指定的登录账号操作，本地演示身份无效。写请求需要 CSRF 令牌。权限变更随事务提交生效，确认失败返回 409，记录不存在返回 404。
+
+| HTTP 请求 | 请求及结果 |
+| --- | --- |
+| GET /api/admin/users | 注册用户的 id、account、displayName、canCreate |
+| DELETE /api/admin/users/{id} | `{"account":"student"}` 须与本地登录账号完全一致。禁止删除自己或班级唯一的管理员。成功返回 `{"data":true}` |
+| PUT /api/admin/users/{id}/creation | `{"allowed":true}` 授予建班权限，false 收回。不能收回超级管理员的建班权限 |
+| GET /api/admin/classes | 所有班级的 id、name、description、memberCount |
+| GET /api/admin/classes/{id}/members | 指定班级成员的 userId、displayName、role |
+| PUT /api/admin/classes/{id}/members/{userId} | `{"role":"ADMIN"}` 或 `{"role":"MEMBER"}`，不能降级最后一名管理员 |
+| DELETE /api/admin/classes/{id} | `{"name":"软件一班"}` 须与当前班名完全一致。同一事务内删除本班申请、推送记录、成员关系和班级，保留用户账号 |
+
+删除账号时，系统在同一事务内清除其建班权限、成员关系、本人提交的入班申请、收件记录、邮箱和第三方绑定。其他用户的申请保留审批结果，原审核人被删除时将 `reviewer_id` 置空。该用户创建的班级转交给其余管理员中用户编号最小的一位。若有班级缺少接任管理员，整个操作回滚并返回 409，提示对应的班名和编号。被删账号的已有会话在下次请求 API 时失效。
 
 ### 我的班级首页
 
@@ -93,7 +110,7 @@
 
 ### 队友如何接入
 
-- 注入 `com.example.classmgmt.user.CurrentUser` 获取本地用户 ID。密码登录、注册并登录和 GitHub 登录成功后都会重建会话，存入 Long 类型的 `userId`。退出销毁会话。`CLASS_CREATOR_IDS` 只指定建班资格，班内角色始终由 `class_member` 决定。
+- 注入 `com.example.classmgmt.user.CurrentUser` 获取本地用户 ID。密码登录、注册并登录和 GitHub 登录成功后都会重建会话，存入 Long 类型的 `userId`。退出销毁会话。超级管理员授予的建班资格存入 `class_creator`，班内角色始终由 `class_member` 决定。
 - 魏建宇与鲍建华可以通过构造函数注入 `com.example.classmgmt.classmanage.service.ClassService`。下表中 A 提供的方法均已实现。按邀请码查询返回 `Optional<Preview>`，为空时提示无效。审批通过后在同一事务内调用 `addMember`，重复加入保留原角色。通知接收人由后端使用 `memberIds(classId)` 获取。
 - 每次审核和公告读写都用当前会话身份调用 `isAdmin` 或 `isMember`，避免使用浏览器传入的操作人 ID。移除成员后重新判断。服务之间调用的加人方法不开放为公开 HTTP 接口。
 
@@ -144,7 +161,7 @@ pushService.queueNotice(classId, noticeId);
 
 ### 后续模块的接口草案
 
-入班、审批、公告和推送尚未实现。`queueNotice` 与以下 HTTP 示例供团队约定字段，当前版本不能直接调用。
+入班、审批和推送接口已实现。以下公告查询仍为草案。
 
 ```http
 POST /api/applications
@@ -187,4 +204,4 @@ function saveDescription(classId, description) {
 - 仅当 403 带有 `X-CSRF-Invalid: true` 且已有会话版本时，公共模块才刷新令牌。版本一致时最多重试一次。若版本变化，前端返回 401 和 `SESSION_CHANGED`，调用方应停止旧操作并清理私有内容。业务权限不足和网络失败均不会自动重放写请求。
 - [公共样式](../src/main/resources/static/common/ui.css) 提供 `ui-button`、`ui-panel`、`ui-badge`、`ui-table`、`ui-dialog`、`ui-alert`、`ui-empty`、`ui-skeleton` 等类。按区域显示加载和错误状态，使用 `.text()` 展示用户输入及错误消息。
 - 新模块沿用 UTF-8 JSON 约定。参数错误返回 400，未登录返回 401，越权返回 403，业务冲突返回 409。接口变更应在 PR 说明字段和受影响的调用方。
-- 当前 `feature-class` 分支的账号、班级、GitHub 登录和邮箱找回使用 00、01、02、07、08、09。整组联调还需补齐 03（学号）、04（入班申请与审批）、05（推送记录）、06（公告和回复）。新表或修正使用独立编号脚本，保留已执行的脚本。分支来源与执行顺序见 [README](../README.md)。
+- 完整数据库脚本顺序见 [README](../README.md#3-准备数据库)。升级时核对 03（学号）、04（申请）、05（推送）和 10（建班授权）。
