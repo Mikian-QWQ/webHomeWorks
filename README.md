@@ -12,10 +12,11 @@
 | 权限管理 | 超级管理员可管理本地账号、授予或收回建班权限、调整班级管理员、解散班级 |
 | 加入班级 | 输入邀请码查询班名、提交申请、查看历史记录。被拒绝后可以重新申请 |
 | 审批 | 本班管理员可按状态查看申请、通过或拒绝申请。拒绝时必须填写原因 |
+| [公告](docs/notice-backend.md) | 本班管理员发布公告，成员查看未读、阅读、回复并接收提醒 |
 | 消息记录 | 同学可查看审批结果，管理员还可查看本班推送任务、尝试次数和渠道回执 |
 | 我的账号 | 查看用户编号、修改密码。配置邮件服务后，可绑定或解绑邮箱、通过邮箱找回密码 |
 
-**公告暂未开放。** 默认推送渠道为 `SIMULATED`，可在网页查看消息和模拟回执，不会向外部群聊发送消息。
+默认推送渠道为 `SIMULATED`，可在网页查看消息和模拟回执，不会向外部群聊发送消息。
 
 ## 2. 运行环境
 
@@ -47,7 +48,7 @@ SHOW DATABASES LIKE 'class_management';
 
 ### 新数据库
 
-在 `mysql>` 下逐行执行。当前分支没有编号 06 的公告脚本，直接跳过即可。
+在 `mysql>` 下逐行执行。
 
 ```sql
 SOURCE database/00_database.sql
@@ -58,6 +59,7 @@ SOURCE database/07_user_auth.sql
 SOURCE database/03_student_no.sql
 SOURCE database/04_application.sql
 SOURCE database/05_push.sql
+SOURCE database/06_notice.sql
 SOURCE database/08_third_party_auth.sql
 SOURCE database/09_account_email.sql
 SOURCE database/10_class_creator.sql
@@ -67,7 +69,7 @@ SOURCE database/10_class_creator.sql
 
 ### 已有数据库
 
-先备份，再在 `mysql>` 下检查表和字段。**如果之前已执行 00、01、02、07、08、09，通常只需按顺序补 03、04、05、10。** 邮箱解绑复用原有的 `account_email` 表。
+先备份，再在 `mysql>` 下检查表和字段。**如果之前已执行 00、01、02、07、08、09，通常只需按顺序补 03、04、05、06、10。** 邮箱解绑复用原有的 `account_email` 表。
 
 ```sql
 USE class_management;
@@ -85,6 +87,7 @@ SHOW COLUMNS FROM user_account;
 | 缺少 `user_account.student_no` | 03 |
 | 缺少 `class_application` | 04 |
 | 缺少 `push_log` | 05 |
+| 尚未建公告表 | 06。已有公告表请先[检查旧版外键](docs/notice-backend.md#旧版公告表升级)，重复执行 06 不会更新外键 |
 | 缺少 `third_party_account` | 08 |
 | 缺少 `account_email` | 09 |
 | 缺少 `class_creator` | 10 |
@@ -149,7 +152,7 @@ SUPER_ADMIN_ID=6
 - **删除账号**需要输入完整登录账号确认，删除后无法恢复。系统会清除该用户的建班权限、成员关系、入班申请、收件记录和邮箱绑定，并解除 GitHub 绑定。班级和其他账号都会保留。
 - 超级管理员不能删除自己。若目标用户是某班唯一的管理员，先在“班级管理 → 管理成员”中指定另一名管理员。删除班级创建者时，系统会把班级转交给其余管理员中用户编号最小的一位。
 - **班级管理**列出全部班级。点击“管理成员”调整班内角色，每班至少要保留一名管理员。
-- **解散班级**仅限超级管理员。核对班级编号并输入完整班名后，系统永久删除该班的成员关系、入班申请和站内消息记录，保留所有账号。已发送到外部群聊的消息无法撤回。
+- **解散班级**仅限超级管理员。核对班级编号并输入完整班名后，系统永久删除该班的成员关系、入班申请、公告及回复和站内消息记录，保留所有账号。已发送到外部群聊的消息无法撤回。
 
 旧版 `CLASS_CREATOR_IDS` 仅在未设置 `SUPER_ADMIN_ID` 时生效。切换后请在网页上重新授权需要建班的人员。授权记录保存在 `class_creator` 表。
 
