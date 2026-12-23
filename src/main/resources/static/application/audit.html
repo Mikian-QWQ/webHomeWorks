@@ -34,6 +34,9 @@
     <div class="app-user">
       <label class="app-identity" hidden>测试身份 <select id="identity" class="ui-control"></select></label>
       <span id="account"></span>
+      <a class="inbox-link" href="/message/messages.html" aria-label="我的收件箱" title="我的收件箱">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+      </a>
     </div>
   </nav>
 </header>
@@ -61,7 +64,6 @@
           </select>
         </label>
         <button id="reload" class="ui-button" type="button">刷新</button>
-        <button id="viewMessages" class="ui-button" type="button">查看本班消息</button>
       </div>
     </section>
     <section class="ui-panel" aria-label="申请列表">
