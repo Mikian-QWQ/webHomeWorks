@@ -31,6 +31,21 @@
   padding-bottom: env(safe-area-inset-bottom);
   overflow-wrap: anywhere;
 }
+@view-transition { navigation: auto; }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: ease-out;
+}
+@keyframes ui-page-enter {
+  from { opacity: .001; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ui-page > .ui-header,
+.ui-page > main {
+  animation: ui-page-enter 220ms ease-out both;
+}
+.ui-page > main { animation-delay: 35ms; }
 .ui-page :where(button, a, input, select, textarea) {
   touch-action: manipulation;
   -webkit-tap-highlight-color: #17665422;
@@ -58,6 +73,14 @@
   flex-wrap: wrap;
 }
 .ui-nav { min-height: 80px; padding-block: var(--space-4); gap: var(--space-6); }
+.user-menu, .app-user {
+  display: flex; align-items: center; gap: var(--space-3); margin-left: auto;
+  flex-wrap: nowrap; min-height: 44px; white-space: nowrap; font-size: var(--small);
+}
+.user-menu > span, .app-user > span {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  max-width: 12em; font-weight: 600;
+}
 .ui-brand {
   color: var(--ink);
   text-decoration: none;
@@ -70,6 +93,37 @@
 .ui-brand svg { color: var(--brand); flex: none; }
 .ui-brand:hover, .ui-link:hover { color: var(--deep); text-decoration: underline; }
 .ui-link { color: var(--brand); text-underline-offset: 4px; font-weight: 600; font-size: var(--small); }
+.ui-link,
+.ui-button,
+.inbox-link {
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease,
+    box-shadow 160ms ease, transform 160ms ease;
+}
+.inbox-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--brand);
+  background: transparent;
+  text-decoration: none;
+}
+.inbox-link svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.inbox-link:hover { color: var(--deep); background: var(--mint); border-color: var(--line); }
+.inbox-link[aria-current="page"] { background: var(--mint); border-color: var(--line); }
+.app-user #account:empty + .inbox-link { display: none; }
 .ui-title, .ui-heading {
   font-weight: 700;
   line-height: 1.35;
@@ -188,7 +242,15 @@
 }
 @keyframes ui-pulse { to { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) {
-  .ui-skeleton, .ui-button[aria-busy=true]::before { animation: none; }
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  .ui-page > .ui-header,
+  .ui-page > main,
+  .ui-skeleton,
+  .ui-button[aria-busy=true]::before { animation: none; }
+  .ui-link,
+  .ui-button,
+  .inbox-link { transition: none; }
 }
 @media (max-width: 768px) {
   .ui-wrap { width: calc(100% - 32px); }

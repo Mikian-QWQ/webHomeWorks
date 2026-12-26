@@ -11,6 +11,7 @@
   <script defer src="/webjars/jquery/3.7.1/jquery.min.js"></script>
   <script defer src="/common/api.js"></script>
   <script defer src="/common/ui.js"></script>
+      <script defer src="/common/nav.js"></script>
   <script defer src="/class/admin.js"></script>
 </head>
 <body class="ui-page">
@@ -22,6 +23,14 @@
       </a>
       <a class="ui-link" href="/notice/index.html">公告</a>
       <a class="ui-link" href="/">返回我的班级</a>
+      <div class="app-user">
+        <span id="account"></span>
+        <a class="inbox-link" href="/message/messages.html" aria-label="我的收件箱" title="我的收件箱">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        </a>
+        <a class="ui-link" href="/user/profile.html" id="profile" hidden>我的账号</a>
+        <button class="ui-button" type="button" id="logout" hidden>退出登录</button>
+      </div>
     </nav>
   </header>
   <main class="ui-wrap">

@@ -1,4 +1,5 @@
 (() => {
+    const sourceText = {APPLICATION_RESULT: '入班审核', NOTICE: '班级公告'};
     const statusText = {
         PENDING: '待发送', SENDING: '发送中', RETRY: '待重试',
         ACCEPTED: '渠道已受理', FAILED: '发送失败', UNKNOWN: '结果未知'
@@ -17,18 +18,23 @@
 
     function setBusy(value) {
         busy = value;
-        $('#reloadMine, #reloadClass, #classSelect').prop('disabled', value);
+        $('#reloadMine,#reloadClass,#classSelect').prop('disabled', value).attr('aria-busy', value ? 'true' : 'false');
+    }
+
+    function showLoggedOut() {
+        $('#loginHint').prop('hidden', false);
+        $('#content').prop('hidden', true);
+        $('#inboxSummary').text('');
     }
 
     function renderIdentity() {
-        $('#account').text(desk.current() ? desk.current().displayName : '');
+        nav.sync(desk.context());
+        nav.bindLogout();
         desk.identitySelect('#identity', async () => {
             notify('');
-            currentClassId = null;
-            $('#account').text(desk.current() ? desk.current().displayName : '');
+            nav.sync(desk.context());
             if (!desk.current()) {
-                $('#content').prop('hidden', true);
-                $('#loginHint').prop('hidden', false);
+                showLoggedOut();
                 return;
             }
             $('#loginHint').prop('hidden', true);
@@ -37,39 +43,37 @@
         });
     }
 
-    async function loadAll() {
-        await loadMine();
-        await loadClasses();
-    }
-
-    async function loadMine() {
+    async function loadInbox() {
+        if (busy) return;
+        setBusy(true);
         const list = $('#mineList').empty().append($('<div class="ui-empty">').text('正在加载…'));
+        $('#inboxSummary').text('');
         try {
             const {data} = await api('/api/messages/mine?page=1&size=' + PAGE_SIZE);
             list.empty();
             if (!data.items.length) {
-                list.append($('<div class="ui-empty">').text('还没有消息记录。审核结果或班级公告提醒会出现在这里。'));
+                $('#inboxSummary').text('收件箱是空的。');
+                list.append($('<div class="ui-empty">').text('还没有收到消息。审核结果和班级公告提醒会出现在这里。'));
                 return;
             }
             for (const item of data.items) {
-                const box = $('<div class="mine-item">');
-                const head = $('<div class="ui-bar">').appendTo(box);
-                $('<h3>').text(item.title).appendTo(head);
-                $('<span>').addClass('badge-status status-' + item.status)
-                    .text(statusText[item.status] || item.status).appendTo(head);
-                $('<div class="meta" style="white-space:pre-wrap">').text(item.content).appendTo(box);
-                let meta = '渠道：' + (channelText[item.channel] || item.channel) + ' · 时间：' + formatTime(item.createdAt);
-                if (item.receipt) meta += ' · 回执：' + item.receipt;
-                $('<div class="meta">').text(meta).appendTo(box);
-                if (item.lastError) $('<div class="reason">').text('最近错误：' + item.lastError).appendTo(box);
-                list.append(box);
+                const mail = $('<article class="mail-item">');
+                const meta = $('<div class="mail-meta">').appendTo(mail);
+                $('<span class="mail-source">').text(sourceText[item.eventType] || '系统通知').appendTo(meta);
+                $('<time class="mail-time">').text(formatTime(item.createdAt)).appendTo(meta);
+                $('<h3 class="mail-title">').text(item.title).appendTo(mail);
+                $('<p class="mail-content">').text(item.content).appendTo(mail);
+                list.append(mail);
             }
-            if (data.total > data.items.length) {
-                list.append($('<div class="muted">').text('共 ' + data.total + ' 条，仅显示最近 ' + PAGE_SIZE + ' 条。'));
-            }
+            const shown = data.items.length;
+            $('#inboxSummary').text(data.total > shown
+                ? '共 ' + data.total + ' 封，显示最近 ' + shown + ' 封。'
+                : '共 ' + data.total + ' 封。');
         } catch (error) {
             list.empty().append($('<div class="ui-empty">').text(
-                error.responseJSON?.message || '消息加载失败，请刷新重试。'));
+                error.responseJSON?.message || '收件箱加载失败，请刷新重试。'));
+        } finally {
+            setBusy(false);
         }
     }
 
@@ -77,7 +81,7 @@
         try {
             const {data} = await api('/api/classes');
             adminClasses = data.filter(item => item.role === 'ADMIN');
-        } catch (error) {
+        } catch {
             adminClasses = [];
         }
         if (!adminClasses.length) {
@@ -107,14 +111,13 @@
             for (const item of data.items) {
                 const row = $('<tr>');
                 $('<td>').text(item.recipientName).appendTo(row);
-                $('<td style="white-space:normal;min-width:140px;max-width:260px">').text(item.title).appendTo(row);
+                $('<td>').text(item.title).appendTo(row);
                 $('<td>').text(channelText[item.channel] || item.channel).appendTo(row);
                 $('<td>').append($('<span>').addClass('badge-status status-' + item.status)
                     .text(statusText[item.status] || item.status)).appendTo(row);
                 $('<td>').text(item.attempts).appendTo(row);
                 $('<td>').text(formatTime(item.createdAt)).appendTo(row);
-                $('<td style="white-space:normal;min-width:140px;max-width:280px">')
-                    .text(item.lastError || item.receipt || '—').appendTo(row);
+                $('<td>').text(item.lastError || item.receipt || '—').appendTo(row);
                 body.append(row);
             }
         } catch (error) {
@@ -124,14 +127,19 @@
         }
     }
 
+    async function loadAll() {
+        await loadInbox();
+        await loadClasses();
+    }
+
+    $('#reloadMine').on('click', () => {
+        notify('');
+        loadInbox();
+    });
     $('#classSelect').on('change', function () {
         currentClassId = Number(this.value);
         notify('');
         loadClassMessages();
-    });
-    $('#reloadMine').on('click', () => {
-        notify('');
-        loadMine();
     });
     $('#reloadClass').on('click', () => {
         notify('');
@@ -143,8 +151,7 @@
             await desk.ensureUser('待入班');
             renderIdentity();
             if (!desk.current()) {
-                $('#loginHint').prop('hidden', false);
-                $('#content').prop('hidden', true);
+                showLoggedOut();
                 return;
             }
             $('#loginHint').prop('hidden', true);

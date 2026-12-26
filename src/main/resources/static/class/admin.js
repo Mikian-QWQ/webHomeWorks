@@ -190,6 +190,8 @@
     $(window).on('pageshow', e => { if (e.originalEvent.persisted) location.reload(); });
 
     api('/api/classes/context').done(({data}) => {
+        nav.sync(data);
+        nav.bindLogout();
         if (!data.superAdmin) {
             notice(data.user ? '只有超级管理员可以访问此页面。' : '请先登录超级管理员账号。', true);
             return;

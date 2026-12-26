@@ -17,7 +17,7 @@
 
     function setBusy(value) {
         busy = value;
-        $('#reload, #viewMessages, #statusFilter, #classSelect, .action-btn').prop('disabled', value);
+        $('#reload, #statusFilter, #classSelect, .action-btn').prop('disabled', value);
     }
 
     function showLogin() {
@@ -27,7 +27,7 @@
     }
 
     async function startForUser() {
-        $('#account').text(desk.current() ? desk.current().displayName : '');
+        nav.sync(desk.context());
         $('#auditArea').prop('hidden', true);
         $('#noAdmin').prop('hidden', true);
         $('#loginHint').prop('hidden', true);
@@ -57,11 +57,13 @@
     }
 
     function renderIdentity() {
+        nav.bindLogout();
         desk.identitySelect('#identity', async () => {
             $('#decisionDialog')[0].close();
             pending = null;
             notify('');
             currentClassId = null;
+            nav.sync(desk.context());
             await startForUser();
         });
     }
@@ -155,9 +157,6 @@
     $('#reload').on('click', () => {
         notify('');
         loadApplications();
-    });
-    $('#viewMessages').on('click', () => {
-        location.href = '/message/messages.html?classId=' + currentClassId;
     });
     $('#prevPage').on('click', () => {
         if (page > 1) {
