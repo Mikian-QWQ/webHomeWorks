@@ -1,15 +1,21 @@
 const base = '/api/notices';
-const dialog = document.querySelector('dialog');
+const editor = document.querySelector('#editor');
+const deletion = document.querySelector('#deletion');
 const classroom = () => Number($('#classroom').val());
+const isAdmin = () => $('#classroom option:selected').attr('data-role') === 'ADMIN';
 const time = value => value.replace('T', ' ').slice(0, 16);
 let page = 1;
 let unread = false;
 let selected = null;
+let editingId = null;
 let busy = false;
 
 function clearBoard() {
     selected = null;
-    dialog.close();
+    editor.close();
+    deletion.close();
+    editingId = null;
+    $('#delete-name').empty();
     $('#workspace,#profile,#logout,#welcome,#detail,#failure').prop('hidden', true);
     $('#items,#classroom,#viewer,#replies,#content,#heading,#author,#published,#count,#total,#who,#destination').empty();
     $('#publish,#respond').each(function () { this.reset(); });
@@ -39,7 +45,7 @@ function updateAddress() {
 async function run(action) {
     if (busy) return;
     busy = true;
-    $('#feedback,#publishError').empty();
+    $('#feedback,#publishError,#deleteError').empty();
     $('button,select,input,textarea').prop('disabled', true);
     try {
         await action();
@@ -48,7 +54,7 @@ async function run(action) {
             showFailure(error);
         } else {
             const message = error.responseJSON?.message || '请求失败，请检查连接后重试。';
-            $(dialog.open ? '#publishError' : '#feedback').text(message);
+            $(editor.open ? '#publishError' : deletion.open ? '#deleteError' : '#feedback').text(message);
         }
     } finally {
         busy = false;
@@ -107,18 +113,24 @@ async function load() {
 function changeClass() {
     $('#classroom option[value=""]').remove();
     $('.board,#refresh').prop('hidden', false);
-    $('#compose').prop('hidden', $('#classroom option:selected').attr('data-role') !== 'ADMIN');
+    $('#compose,#manage').prop('hidden', !isAdmin());
     $('#publish')[0].reset();
     return filter(false);
+}
+
+function clearSelection() {
+    selected = null;
+    updateAddress();
+    $('#detail').prop('hidden', true);
+    $('#heading,#content,#author,#published,#replies,#total').empty();
+    $('#comment').val('');
+    $('#empty').prop('hidden', false).text('选择一条公告查看详情');
 }
 
 function filter(onlyUnread) {
     page = 1;
     unread = onlyUnread;
-    selected = null;
-    updateAddress();
-    $('#detail').prop('hidden', true);
-    $('#empty').prop('hidden', false).text('选择一条公告查看详情');
+    clearSelection();
     $('#items').empty();
     $('#pages').prop('hidden', true);
     $('#all').attr('aria-pressed', String(!unread));
@@ -157,9 +169,21 @@ function appendReply(reply) {
     $('#total').text($('#replies .reply').length);
 }
 
+// 另一个管理员可能已经删除当前公告。
+async function requestNotice(id, options) {
+    try {
+        return (await api(base + '/' + id, options)).data;
+    } catch (error) {
+        if (error.status !== 404) throw error;
+        await refreshAfterRemoval('公告已不存在。');
+        return null;
+    }
+}
+
 async function openNotice(id) {
     const path = base + '/' + id;
-    const {data:notice} = await api(path);
+    const notice = await requestNotice(id);
+    if (!notice) return;
     if (notice.classId !== classroom()) {
         $('#feedback').text('公告不属于当前班级，请从列表重新选择。');
         return;
@@ -191,7 +215,7 @@ $('#logout').on('click', () => run(async () => {
 window.addEventListener('pageshow', event => {
     if (event.persisted) location.reload();
 });
-dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
+$('dialog').on('cancel', event => { if (busy) event.preventDefault(); });
 $('#viewer').on('change', function () {
     if (!this.value) return run(load);
     run(async () => {
@@ -209,12 +233,44 @@ $('#prev,#next').on('click', function () {
         try { await list(); } catch (e) { page = old; throw e; }
     });
 });
-$('#compose').on('click', () => {
-    $('#destination').text('发布到' + $('#classroom option:selected').text());
+function openEditor(id) {
+    if (!isAdmin()) return;
+    editingId = id;
+    $('#form-title').text(id ? '编辑公告' : '发布公告');
+    $('#save').text(id ? '保存修改' : '确认发布');
+    $('#destination').text((id ? '所属班级：' : '发布到：') + $('#classroom option:selected').text());
+    $('#title').val(id ? $('#heading').text() : '');
+    $('#body').val(id ? $('#content').text() : '');
+    $('#title,#body').each(function () { this.setCustomValidity(''); });
     $('#publishError').empty();
-    dialog.showModal();
+    editor.showModal();
+}
+
+async function refreshAfterRemoval(message) {
+    editor.close();
+    deletion.close();
+    clearSelection();
+    $('#items,#count').empty();
+    $('#feedback').text(message);
+    await list();
+}
+
+$('#compose').on('click', () => openEditor(null));
+$('#edit').on('click', () => { if (selected) openEditor(selected); });
+$('#cancel').on('click', () => editor.close());
+$('#remove').on('click', () => {
+    if (!isAdmin() || !selected) return;
+    $('#delete-name').text($('#heading').text());
+    $('#deleteError').empty();
+    deletion.showModal();
 });
-$('#cancel').on('click', () => dialog.close());
+$('#keep').on('click', () => deletion.close());
+$('#confirmDelete').on('click', () => run(async () => {
+    if (!isAdmin() || !selected || !deletion.open) return;
+    if (await requestNotice(selected, {method:'DELETE'})) {
+        await refreshAfterRemoval('公告已删除。');
+    }
+}));
 $('#comment').on('input', function () { $('#length').text(this.value.length + ' / 300'); });
 $('input,textarea').on('input', function () {
     this.setCustomValidity(this.value.trim() ? '' : '请输入有效内容');
@@ -222,9 +278,19 @@ $('input,textarea').on('input', function () {
 $('#publish').on('submit', function (event) {
     event.preventDefault();
     run(async () => {
-        const data = {classId:classroom(), title:$('#title').val().trim(), body:$('#body').val().trim()};
-        const result = await api(base, {method:'POST', data});
-        dialog.close();
+        if (!isAdmin() || !editor.open) return;
+        const data = {title:$('#title').val().trim(), body:$('#body').val().trim()};
+        if (editingId) {
+            const updated = await requestNotice(editingId, {method:'PUT', data});
+            if (!updated) return;
+            editor.close();
+            $('#heading').text(updated.title).trigger('focus');
+            $('#content').text(updated.body);
+            await list();
+            return;
+        }
+        const result = await api(base, {method:'POST', data:{...data, classId:classroom()}});
+        editor.close();
         this.reset();
         await filter(false);
         await openNotice(result.data.id);

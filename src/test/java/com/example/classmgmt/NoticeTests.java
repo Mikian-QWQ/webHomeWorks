@@ -51,6 +51,94 @@ class NoticeTests {
         return json.readTree(response.andReturn().getResponse().getContentAsByteArray()).at("/data/id").asLong();
     }
 
+    private static final String EDIT = """
+        {"title":" 班会改期 ","body":" 改到周六 ","classId":13,"authorId":2}
+        """;
+
+    @Test @Transactional
+    void editKeepsOriginalAuthorReadStateRepliesAndPushHistory() throws Exception {
+        long id = publish();
+        String path = API + "/" + id;
+        mvc.perform(post(path+"/replies").session(session).header(HEADER,login(1))
+            .contentType("application/json").content("{\"body\":\"请留意时间\"}")).andExpect(status().isCreated());
+        var reads = db.queryForList("SELECT * FROM notice_read WHERE notice_id=?", id);
+        var event = db.queryForMap("SELECT * FROM notice_event WHERE notice_id=?", id);
+        var messages = db.queryForList("SELECT * FROM push_log WHERE event_type='NOTICE' ORDER BY id");
+        assertEquals(2, messages.size());
+
+        // 另一位本班管理员可以修改，不能借请求体转移班级或替换作者。
+        mvc.perform(put("/api/admin/classes/12/members/4").session(session).header(HEADER,login(2))
+            .contentType("application/json").content("{\"role\":\"ADMIN\"}")).andExpect(status().isOk());
+        mvc.perform(put(path).session(session).header(HEADER,login(4)).contentType("application/json").content(EDIT))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.id").value(id))
+            .andExpect(jsonPath("$.data.author").value("甲班管理员")).andExpect(jsonPath("$.data.classId").value(12))
+            .andExpect(jsonPath("$.data.title").value("班会改期")).andExpect(jsonPath("$.data.body").value("改到周六"));
+        mvc.perform(get(LIST).session(session)).andExpect(jsonPath("$.data.unreadCount").value(1))
+            .andExpect(jsonPath("$.data.items[0].title").value("班会改期"));
+        mvc.perform(get(path+"/replies").session(session)).andExpect(jsonPath("$.data[0].body").value("请留意时间"));
+        assertEquals(reads, db.queryForList("SELECT * FROM notice_read WHERE notice_id=?", id));
+        assertEquals(event, db.queryForMap("SELECT * FROM notice_event WHERE notice_id=?", id));
+        assertEquals(messages, db.queryForList("SELECT * FROM push_log WHERE event_type='NOTICE' ORDER BY id"));
+    }
+
+    @Test @Transactional
+    void deleteOnlyRemovesSelectedNoticeAndItsChildren() throws Exception {
+        long keep = publish();
+        long id = publish();
+        String path = API + "/" + id;
+        mvc.perform(post(path+"/replies").session(session).header(HEADER,login(4))
+            .contentType("application/json").content("{\"body\":\"收到\"}")).andExpect(status().isCreated());
+        mvc.perform(get(LIST).session(session)).andExpect(jsonPath("$.data.unreadCount").value(2));
+        String token = login(1);
+        mvc.perform(delete(path).session(session).header(HEADER,token)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data").value(true));
+        for (String table : new String[]{"notice_read", "notice_reply", "notice_event"}) {
+            assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM "+table+" WHERE notice_id=?", Integer.class,id));
+        }
+        mvc.perform(get(path).session(session)).andExpect(status().isNotFound());
+        mvc.perform(delete(path).session(session).header(HEADER,token)).andExpect(status().isNotFound());
+        mvc.perform(put(path).session(session).header(HEADER,token).contentType("application/json").content(EDIT))
+            .andExpect(status().isNotFound());
+        login(4);
+        mvc.perform(get(LIST).session(session)).andExpect(jsonPath("$.data.unreadCount").value(1))
+            .andExpect(jsonPath("$.data.total").value(1)).andExpect(jsonPath("$.data.items[0].id").value(keep));
+        assertEquals(2, db.queryForObject("SELECT COUNT(*) FROM push_log WHERE event_type='NOTICE' AND event_id=?", Integer.class,id));
+    }
+
+    @Test @Transactional
+    void onlyCurrentClassAdminsWithCsrfCanEditOrDelete() throws Exception {
+        String path = API + "/" + publish();
+        mvc.perform(put(path).contentType("application/json").content(EDIT)).andExpect(status().isUnauthorized());
+        mvc.perform(delete(path)).andExpect(status().isUnauthorized());
+        mvc.perform(put(path).session(session).contentType("application/json").content(EDIT))
+            .andExpect(status().isForbidden());
+        mvc.perform(delete(path).session(session)).andExpect(status().isForbidden());
+        for (long actor : new long[]{4,2}) {
+            String token = login(actor);
+            mvc.perform(put(path).session(session).header(HEADER,token).contentType("application/json").content(EDIT))
+                .andExpect(status().isForbidden());
+            mvc.perform(delete(path+"?classId=13").session(session).header(HEADER,token))
+                .andExpect(status().isForbidden());
+        }
+        login(1);
+        mvc.perform(get(path).session(session)).andExpect(jsonPath("$.data.title").value("班会"));
+        mvc.perform(get(LIST).session(session)).andExpect(jsonPath("$.data.unreadCount").value(0));
+    }
+
+    @Test @Transactional
+    void editValidatesBothFieldsBeforeSaving() throws Exception {
+        String path = API + "/" + publish();
+        String token = login(1);
+        for (String[] fields : new String[][]{{" ", "正文"}, {"标题", " "}, {"字".repeat(51), "正文"},
+                                              {"标题", "字".repeat(2001)}}) {
+            mvc.perform(put(path).session(session).header(HEADER,token).contentType("application/json")
+                .content(json.writeValueAsString(Map.of("title",fields[0],"body",fields[1]))))
+                .andExpect(status().isBadRequest());
+        }
+        mvc.perform(get(path).session(session)).andExpect(jsonPath("$.data.title").value("班会"))
+            .andExpect(jsonPath("$.data.body").value("周五"));
+    }
+
     @Test @Transactional
     void independentReadsAndReplies() throws Exception {
         long id = publish();

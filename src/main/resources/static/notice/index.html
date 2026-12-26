@@ -66,7 +66,13 @@
         <div id="empty" hidden></div>
         <div id="detail" hidden>
           <h2 id="heading" tabindex="-1"></h2>
-          <div class="byline"><span id="author"></span><time id="published"></time></div>
+          <div class="byline">
+            <span id="author"></span><time id="published"></time>
+            <div id="manage" hidden>
+              <button type="button" id="edit">编辑公告</button>
+              <button type="button" id="remove">删除公告</button>
+            </div>
+          </div>
           <p id="content"></p>
           <h3>班级回复 <span id="total"></span></h3>
           <div id="replies" aria-live="polite"></div>
@@ -79,7 +85,7 @@
     </div>
 
   </div>
-  <dialog aria-labelledby="form-title">
+  <dialog id="editor" aria-labelledby="form-title">
     <form id="publish">
       <h2 id="form-title">发布公告</h2>
       <p id="destination"></p>
@@ -90,9 +96,18 @@
       <textarea id="body" class="form-control" rows="7" required maxlength="2000" placeholder="填写具体安排和注意事项"></textarea>
       <div class="actions">
         <button type="button" id="cancel">取消</button>
-        <button class="primary">确认发布</button>
+        <button class="primary" id="save">确认发布</button>
       </div>
     </form>
+  </dialog>
+  <dialog id="deletion" aria-labelledby="delete-title" aria-describedby="delete-warning">
+    <h2 id="delete-title">删除公告？</h2>
+    <p id="delete-warning">《<strong id="delete-name"></strong>》及其全部回复和阅读记录将被永久删除，无法恢复。</p>
+    <p id="deleteError" role="alert"></p>
+    <div class="actions">
+      <button type="button" id="keep" autofocus>取消</button>
+      <button type="button" id="confirmDelete">确认删除</button>
+    </div>
   </dialog>
 </main>
 </body>

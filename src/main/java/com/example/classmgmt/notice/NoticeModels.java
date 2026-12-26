@@ -9,6 +9,7 @@ public final class NoticeModels {
 
     public record Publish(@NotNull @Positive Long classId, @NotBlank @Size(max=50) String title,
                           @NotBlank @Size(max=2000) String body) {}
+    public record Edit(@NotBlank @Size(max=50) String title, @NotBlank @Size(max=2000) String body) {}
     public record Comment(@NotBlank @Size(max=300) String body) {}
     public record Item(Long id, String title, String author, LocalDateTime time,
                        boolean unread, long replyCount) {}
