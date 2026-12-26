@@ -237,6 +237,10 @@
                 if (email.bound && location.hash === '#verified') message('邮箱已验证，可用于找回密码。');
                 if (!email.bound && location.hash === '#unbound') message('邮箱已解绑。绑定新邮箱后才能通过邮件找回密码。');
             }).fail(e => $('#emailState').text(e.responseJSON.message));
+            api('/api/auth/github/binding').done(({data: githubBinding}) => {
+                $('#githubState').text(githubBinding.bound ? '已绑定 GitHub · ' + githubBinding.login : '尚未绑定 GitHub');
+                show('#unbindGithub', githubBinding.bound);
+            }).fail(e => $('#githubState').text(e.responseJSON?.message || '无法读取 GitHub 绑定状态'));
         } catch (e) {
             if (e.status === 401) {
                 if ($('#profilePanel').length) return location.replace('/user/login.html');
@@ -276,6 +280,17 @@
             await post('/api/auth/logout');
             location.replace('/user/login.html');
         } catch (e) { message(e.responseJSON.message, true); }
+        finally { ui.busy(this, false); }
+    });
+    $('#unbindGithub').on('click', async function () {
+        if (!confirm('确定解除当前账号与 GitHub 的绑定吗？解除后仍可使用账号密码登录。')) return;
+        ui.busy(this, true);
+        try {
+            await post('/api/auth/github/unbind');
+            $('#githubState').text('尚未绑定 GitHub');
+            show('#unbindGithub', false);
+            message('GitHub 已解绑。');
+        } catch (e) { message(e.responseJSON?.message || 'GitHub 解绑失败，请重试。', true); }
         finally { ui.busy(this, false); }
     });
     $('#copyCode').on('click', async () => {

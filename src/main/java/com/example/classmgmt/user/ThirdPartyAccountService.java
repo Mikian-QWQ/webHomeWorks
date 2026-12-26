@@ -31,4 +31,14 @@ public class ThirdPartyAccountService {
         }
         return user;
     }
+
+    public String githubLogin(long userId) {
+        return links.githubLogin(userId);
+    }
+
+    @Transactional
+    public void unlinkGithub(long userId) {
+        if (links.unlinkGithub(userId) == 0)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "当前账号没有绑定 GitHub。");
+    }
 }
