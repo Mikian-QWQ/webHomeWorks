@@ -49,6 +49,18 @@ public class NoticeController {
         return Map.of("data", service.detail(session.currentUserId(), id));
     }
 
+    @PutMapping("/{id}")
+    public Map<String, Detail> edit(@PathVariable long id, HttpServletRequest request,
+                                     @Valid @RequestBody Edit data) {
+        return Map.of("data", service.edit(writer(request), id, data));
+    }
+
+    @DeleteMapping("/{id}")
+    public Map<String, Boolean> delete(@PathVariable long id, HttpServletRequest request) {
+        service.delete(writer(request), id);
+        return Map.of("data", true);
+    }
+
     @PutMapping("/{id}/read")
     public Map<String, Boolean> read(@PathVariable long id, HttpServletRequest request) {
         service.markRead(writer(request), id);

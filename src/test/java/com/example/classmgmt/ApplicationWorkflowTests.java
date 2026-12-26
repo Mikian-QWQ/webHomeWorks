@@ -28,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     "spring.datasource.url=jdbc:h2:mem:applications;MODE=MySQL;DB_CLOSE_DELAY=-1",
     "spring.datasource.username=sa", "spring.datasource.password=",
     "classes.creator-ids=1,2",
+    "server.servlet.encoding.force-response=true",
     "spring.sql.init.mode=always",
     "spring.sql.init.schema-locations=file:database/01_user.sql,file:database/02_class.sql,"
         + "file:database/03_student_no.sql,file:database/04_application.sql,file:database/05_push.sql,"
