@@ -16,6 +16,8 @@
 .module:hover:not(:disabled) { color: var(--deep); }
 #account .ui-avatar, #members .ui-avatar { margin-right: var(--space-2); }
 .home { padding-bottom: var(--space-12); scroll-margin-top: 96px; }
+/* Keep the fragment focus target without outlining the entire workspace. */
+#classes:focus { outline: none; }
 .hero {
   min-height: 178px;
   padding: 32px 42px;

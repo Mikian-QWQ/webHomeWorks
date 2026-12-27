@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="business-page">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="manage.css">
-  <link rel="stylesheet" href="/common/ui.css">
+  <link rel="stylesheet" href="/common/ui.css?v=nav-2">
   <script defer src="/webjars/jquery/3.7.1/jquery.min.js"></script>
   <script defer src="/common/api.js"></script>
   <script defer src="/common/ui.js"></script>
@@ -16,13 +16,12 @@
   <script defer src="manage.js"></script>
 </head>
 <body>
-<header><nav class="wrap d-flex align-items-center" aria-label="主导航">
-  <a class="brand" href="/">
+<header class="ui-header"><nav class="ui-wrap ui-nav business-nav" aria-label="主导航">
+  <a class="ui-brand" href="/">
     <svg viewBox="0 0 36 36" width="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#216655"/><path d="M7 10Q13 10 17 13V27Q13 24 7 24M29 10Q23 10 19 13V27Q23 24 29 24" fill="#fff"/></svg>
     班级人员信息管理系统
   </a>
-  <a class="mx-3" href="/notice/index.html">公告</a>
-  <a href="/">返回工作台</a>
+  <div class="modules"><a class="module ui-link" href="/notice/index.html">公告</a> <a class="module ui-link" href="/">返回工作台</a></div>
   <label id="switch" hidden>测试身份 <select id="identity" class="form-select form-select-sm"></select></label>
   <div class="app-user">
     <span id="account"></span>
