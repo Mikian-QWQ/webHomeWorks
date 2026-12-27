@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="business-page">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="_csrf" content="">
   <title>权限管理 · 班级人员信息管理系统</title>
   <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
-  <link rel="stylesheet" href="/common/ui.css">
+  <link rel="stylesheet" href="/common/ui.css?v=nav-2">
   <link rel="stylesheet" href="/class/admin.css">
   <script defer src="/webjars/jquery/3.7.1/jquery.min.js"></script>
   <script defer src="/common/api.js"></script>
@@ -16,13 +16,12 @@
 </head>
 <body class="ui-page">
   <header class="ui-header">
-    <nav class="ui-wrap ui-nav">
+    <nav class="ui-wrap ui-nav business-nav">
       <a class="ui-brand" href="/">
         <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M7 10Q13 10 17 13V27Q13 24 7 24M29 10Q23 10 19 13V27Q23 24 29 24" fill="white"/></svg>
         班级人员信息管理系统
       </a>
-      <a class="ui-link" href="/notice/index.html">公告</a>
-      <a class="ui-link" href="/">返回我的班级</a>
+      <div class="modules"><a class="module ui-link" href="/notice/index.html">公告</a> <a class="module ui-link" href="/">返回我的班级</a></div>
       <div class="app-user">
         <span id="account"></span>
         <a class="inbox-link" href="/message/messages.html" aria-label="我的收件箱" title="我的收件箱">
