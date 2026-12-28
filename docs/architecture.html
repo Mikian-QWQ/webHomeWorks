@@ -2201,6 +2201,23 @@ html&gt;body{padding:0;max-width:1000px;margin-inline:auto}&lt;/style&gt;
 #classmgmt-map .cm-summary {display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;margin-top:18px}
 #classmgmt-map .cm-count {font-variant-numeric:tabular-nums;white-space:nowrap}
 #classmgmt-map .cm-key {margin-top:14px}
+#classmgmt-map .cm-lead {margin:0 0 14px;color:var(--muted-foreground)}
+#classmgmt-map .cm-sec {margin:22px 0 10px}
+#classmgmt-map .cm-flow-strip {display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card)}
+#classmgmt-map .cm-pill {display:inline-flex;align-items:center;gap:6px;font-size:13px;line-height:1.4}
+#classmgmt-map .cm-pill b {font-weight:500}
+#classmgmt-map .cm-pill i {width:7px;height:7px;border-radius:50%;background:var(--point);flex:none}
+#classmgmt-map .cm-arr {color:var(--muted-foreground);font-size:12px;user-select:none}
+#classmgmt-map .cm-note {margin:10px 0 0;padding:8px 12px;border-left:2px solid var(--b);background:var(--card);border-radius:0 var(--radius-md) var(--radius-md) 0}
+#classmgmt-map .cm-mods {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
+#classmgmt-map .cm-mod {padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--background)}
+#classmgmt-map .cm-mod-head {display:flex;align-items:center;gap:7px;margin-bottom:3px;font-weight:500}
+#classmgmt-map .cm-mod-head i {width:7px;height:7px;border-radius:50%;background:var(--b);flex:none}
+#classmgmt-map .cm-stack {margin-top:6px}
+#classmgmt-map .cm-stack th {width:32%;color:var(--muted-foreground);font-weight:500}
+#classmgmt-map .cm-run {display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:10px}
+#classmgmt-map .cm-run-card {padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-lg)}
+#classmgmt-map .cm-run-card .cm-name {margin-bottom:3px}
 @media (pointer:coarse) {#classmgmt-map summary {min-height:44px}}
 @container (max-width:560px) {
   #classmgmt-map .cm-map {display:flex;flex-direction:column;gap:1px}
@@ -2219,12 +2236,14 @@ html&gt;body{padding:0;max-width:1000px;margin-inline:auto}&lt;/style&gt;
   #classmgmt-map .cm-file {grid-template-columns:minmax(0,1fr);gap:3px}
   #classmgmt-map .cm-branch {margin-left:6px;padding-left:10px}
   #classmgmt-map .cm-branch&gt;details:before,#classmgmt-map .cm-branch&gt;.cm-file:before {left:-10px;width:7px}
+  #classmgmt-map .cm-stack th {width:auto}
 }
 &lt;/style&gt;
 &lt;div class=&quot;cm-heading&quot;&gt;
   &lt;h2&gt;班级人员信息管理系统&lt;/h2&gt;
-  &lt;div class=&quot;text-small text-muted cm-id&quot;&gt;main · 5ff8aff · Spring Boot 单体应用&lt;/div&gt;
+  &lt;div class=&quot;text-small text-muted cm-id&quot;&gt;main · 1dc8749 · Spring Boot 模块化单体应用&lt;/div&gt;
 &lt;/div&gt;
+&lt;p class=&quot;cm-lead text-small&quot;&gt;前端静态页面、HTTP API 与业务逻辑打包在同一个可执行 JAR 中，由 Spring Boot 统一提供服务。&lt;/p&gt;
 &lt;div class=&quot;cm-map&quot; role=&quot;group&quot; aria-label=&quot;Spring Boot 提供静态页面和接口。浏览器请求接口，后端读写 MySQL。&quot;&gt;
   &lt;div class=&quot;cm-piece&quot;&gt;
     &lt;svg class=&quot;cm-icon&quot; viewBox=&quot;0 0 200 132&quot; aria-hidden=&quot;true&quot;&gt;
@@ -2291,9 +2310,59 @@ html&gt;body{padding:0;max-width:1000px;margin-inline:auto}&lt;/style&gt;
     &lt;div&gt;&lt;div class=&quot;cm-name&quot;&gt;MySQL · 数据存储&lt;/div&gt;&lt;div class=&quot;cm-mono&quot;&gt;database/&lt;/div&gt;&lt;div class=&quot;text-muted text-small&quot;&gt;MyBatis · JdbcTemplate&lt;/div&gt;&lt;/div&gt;
   &lt;/div&gt;
 &lt;/div&gt;
-&lt;h3&gt;一次操作经过哪些文件&lt;/h3&gt;
+&lt;div class=&quot;cm-flow-strip&quot; aria-label=&quot;请求调用链&quot;&gt;
+  &lt;span class=&quot;cm-pill&quot; style=&quot;--point:var(--a)&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;b&gt;HTML / CSS / JS&lt;/b&gt;&lt;/span&gt;
+  &lt;span class=&quot;cm-arr&quot;&gt;→ 同源 Ajax &lt;code class=&quot;cm-mono&quot;&gt;/api/*&lt;/code&gt; →&lt;/span&gt;
+  &lt;span class=&quot;cm-pill&quot; style=&quot;--point:var(--b)&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;b&gt;Spring MVC Controller&lt;/b&gt;&lt;/span&gt;
+  &lt;span class=&quot;cm-arr&quot;&gt;→&lt;/span&gt;
+  &lt;span class=&quot;cm-pill&quot; style=&quot;--point:var(--b)&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;b&gt;Service&lt;/b&gt; &lt;span class=&quot;text-muted&quot;&gt;规则 · 权限 · 事务&lt;/span&gt;&lt;/span&gt;
+  &lt;span class=&quot;cm-arr&quot;&gt;→&lt;/span&gt;
+  &lt;span class=&quot;cm-pill&quot; style=&quot;--point:var(--b)&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;b&gt;MyBatis Mapper / JdbcTemplate&lt;/b&gt;&lt;/span&gt;
+  &lt;span class=&quot;cm-arr&quot;&gt;→&lt;/span&gt;
+  &lt;span class=&quot;cm-pill&quot; style=&quot;--point:var(--c)&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;b&gt;MySQL&lt;/b&gt;&lt;/span&gt;
+&lt;/div&gt;
+&lt;p class=&quot;cm-note text-small&quot;&gt;&lt;b&gt;消息推送模块：&lt;/b&gt;业务事务内先将任务写入 &lt;code&gt;push_log&lt;/code&gt;，事务提交后再调用渠道发送；发送失败由定时任务重试，结果未知则留待核对。默认使用模拟渠道，也支持企业微信群机器人。&lt;/p&gt;
+&lt;h3 class=&quot;cm-sec&quot;&gt;一次操作经过哪些文件&lt;/h3&gt;
 &lt;div class=&quot;cm-tabs&quot;&gt;&lt;div class=&quot;viz-controls&quot; id=&quot;cm-actions&quot; role=&quot;group&quot; aria-label=&quot;业务操作&quot;&gt;&lt;/div&gt;&lt;/div&gt;
 &lt;div class=&quot;cm-path&quot; id=&quot;cm-trace&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+&lt;h3 class=&quot;cm-sec&quot;&gt;代码模块&lt;/h3&gt;
+&lt;p class=&quot;text-small text-muted&quot;&gt;后端按业务领域划分，主要领域包含 Controller、Service、Mapper 与数据模型。多数模块使用注解式 SQL 的 MyBatis Mapper，账号服务同时使用 JdbcTemplate；事务主要由 Service 层管理。&lt;/p&gt;
+&lt;div class=&quot;cm-mods&quot;&gt;
+  &lt;div class=&quot;cm-mod&quot;&gt;&lt;div class=&quot;cm-mod-head&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;span class=&quot;cm-mono&quot;&gt;user&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;text-small text-muted&quot;&gt;账号注册登录、会话、密码、邮箱、头像和 GitHub 绑定。&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;cm-mod&quot;&gt;&lt;div class=&quot;cm-mod-head&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;span class=&quot;cm-mono&quot;&gt;classmanage&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;text-small text-muted&quot;&gt;班级、成员权限和超级管理员功能。&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;cm-mod&quot;&gt;&lt;div class=&quot;cm-mod-head&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;span class=&quot;cm-mono&quot;&gt;application&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;text-small text-muted&quot;&gt;入班申请及审批流程。&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;cm-mod&quot;&gt;&lt;div class=&quot;cm-mod-head&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;span class=&quot;cm-mono&quot;&gt;notice&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;text-small text-muted&quot;&gt;班级公告、阅读状态和回复。&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;cm-mod&quot;&gt;&lt;div class=&quot;cm-mod-head&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;span class=&quot;cm-mono&quot;&gt;message&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;text-small text-muted&quot;&gt;站内消息、推送记录、发送渠道和重试。&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;cm-mod&quot;&gt;&lt;div class=&quot;cm-mod-head&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;span class=&quot;cm-mono&quot;&gt;common&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;text-small text-muted&quot;&gt;健康检查、通用异常和分页结果等组件。&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;h3 class=&quot;cm-sec&quot;&gt;技术栈与运行方式&lt;/h3&gt;
+&lt;div class=&quot;table-responsive cm-stack&quot;&gt;
+  &lt;table class=&quot;table table-sm&quot;&gt;
+    &lt;thead&gt;&lt;tr&gt;&lt;th&gt;部分&lt;/th&gt;&lt;th&gt;项目使用的技术&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;th&gt;后端语言与运行时&lt;/th&gt;&lt;td&gt;Java 17&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;Web 框架&lt;/th&gt;&lt;td&gt;Spring Boot 3.5.13、Spring MVC&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;数据访问&lt;/th&gt;&lt;td&gt;MyBatis Spring Boot Starter 3.0.5、Spring JdbcTemplate&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;生产数据库&lt;/th&gt;&lt;td&gt;MySQL 8&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;前端&lt;/th&gt;&lt;td&gt;原生 HTML / CSS / JS，Bootstrap 5.3.3、jQuery 3.7.1（WebJars 加载，常规构建无需 Node.js）&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;登录与密码&lt;/th&gt;&lt;td&gt;服务端 HttpSession、自定义 CSRF token、BCrypt 密码哈希&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;邮件与第三方登录&lt;/th&gt;&lt;td&gt;Spring Mail / SMTP、GitHub OAuth 与 Device Flow&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;消息渠道&lt;/th&gt;&lt;td&gt;模拟渠道、企业微信群 Webhook&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;构建与测试&lt;/th&gt;&lt;td&gt;Maven Wrapper、Spring Boot Test、MockMvc、H2、Python Playwright&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;部署&lt;/th&gt;&lt;td&gt;Linux systemd，示例配置由 Nginx 反向代理到本机服务&lt;/td&gt;&lt;/tr&gt;
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/div&gt;
+&lt;div class=&quot;cm-run&quot;&gt;
+  &lt;div class=&quot;cm-run-card&quot;&gt;
+    &lt;div class=&quot;cm-name text-small&quot;&gt;数据库与建表&lt;/div&gt;
+    &lt;div class=&quot;text-small text-muted&quot;&gt;MySQL 表覆盖账号、班级与成员、入班申请、公告及阅读回复、推送记录、第三方账号、邮箱绑定和建班权限。表结构由 &lt;code&gt;database/&lt;/code&gt; 编号 SQL 脚本准备，应用默认不会自动建表。&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;cm-run-card&quot;&gt;
+    &lt;div class=&quot;cm-name text-small&quot;&gt;静态资源与头像存储&lt;/div&gt;
+    &lt;div class=&quot;text-small text-muted&quot;&gt;前端页面位于 &lt;code&gt;src/main/resources/static/&lt;/code&gt;，通过同源 API 访问后端。上传的头像保存在工作目录 &lt;code&gt;uploads/avatars/&lt;/code&gt;，数据库仅记录访问路径。&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
 &lt;div class=&quot;cm-summary&quot;&gt;&lt;h3&gt;项目目录与文件用途&lt;/h3&gt;&lt;span class=&quot;text-small text-muted&quot; id=&quot;cm-total&quot;&gt;&lt;/span&gt;&lt;/div&gt;
 &lt;div class=&quot;cm-tree&quot; id=&quot;cm-files&quot;&gt;&lt;/div&gt;
 &lt;div class=&quot;cm-key text-small text-muted&quot;&gt;本地环境与构建输出 · 不计入版本库文件&lt;/div&gt;
