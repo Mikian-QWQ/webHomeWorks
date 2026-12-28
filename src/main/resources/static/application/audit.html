@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="business-page">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,7 +8,7 @@
   <meta name="_csrf_header" content="X-CSRF-TOKEN">
   <title>入班审批 · 班级人员信息管理系统</title>
   <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
-  <link rel="stylesheet" href="/common/ui.css">
+  <link rel="stylesheet" href="/common/ui.css?v=nav-2">
   <link rel="stylesheet" href="/class/home.css">
   <link rel="stylesheet" href="/application/app.css">
   <script defer src="/webjars/jquery/3.7.1/jquery.min.js"></script>
@@ -21,7 +21,7 @@
 <body class="ui-page application-page">
 <a class="ui-skip" href="#main">跳到主要内容</a>
 <header class="ui-header">
-  <nav class="ui-wrap ui-nav" aria-label="主导航">
+  <nav class="ui-wrap ui-nav business-nav" aria-label="主导航">
     <a class="ui-brand" href="/">
       <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M7 10Q13 10 17 13V27Q13 24 7 24M29 10Q23 10 19 13V27Q23 24 29 24" fill="white"/></svg>
       班级人员信息管理系统
@@ -32,8 +32,8 @@
       <a class="module" aria-current="page" href="/application/audit.html">审批</a>
       <a class="module" href="/notice/index.html">公告</a>
     </div>
-    <div class="app-user">
-      <label class="app-identity" hidden>测试身份 <select id="identity" class="ui-control"></select></label>
+    <label class="app-identity" hidden>测试身份 <select id="identity" class="ui-control"></select></label>
+      <div class="app-user">
       <span id="account"></span>
       <a class="inbox-link" href="/message/messages.html" aria-label="我的收件箱" title="我的收件箱">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>

@@ -12,4 +12,10 @@ public interface ThirdPartyAccountMapper {
         VALUES (#{userId},'GITHUB',#{id},#{login})
         """)
     void insert(@Param("userId") long userId, @Param("id") String id, @Param("login") String login);
+
+    @Select("SELECT provider_login FROM third_party_account WHERE user_id=#{userId} AND provider='GITHUB'")
+    String githubLogin(long userId);
+
+    @Delete("DELETE FROM third_party_account WHERE user_id=#{userId} AND provider='GITHUB'")
+    int unlinkGithub(long userId);
 }

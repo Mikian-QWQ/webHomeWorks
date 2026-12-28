@@ -56,6 +56,31 @@ public class NoticeService {
     }
 
     @Transactional
+    public Detail edit(long actor, long id, Edit request) {
+        requireAdminForUpdate(id, actor);
+        mapper.edit(id, request.title().strip(), request.body().strip());
+        return mapper.detail(id);
+    }
+
+    @Transactional
+    public void delete(long actor, long id) {
+        requireAdminForUpdate(id, actor);
+        // 旧版 06 没有级联删除，先清理关联记录；不改消息模块的历史回执。
+        mapper.deleteReads(id);
+        mapper.deleteReplies(id);
+        mapper.deleteEvent(id);
+        mapper.delete(id);
+    }
+
+    private void requireAdminForUpdate(long id, long actor) {
+        Long classId = mapper.lockNoticeAndClass(id);
+        if (classId == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "公告不存在。");
+        if (!classes.isAdmin(classId, actor)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "只有本班管理员可以编辑或删除公告。");
+        }
+    }
+
+    @Transactional
     public void markRead(long actor, long id) {
         checkAccess(id, actor);
         mapper.markRead(id, actor);

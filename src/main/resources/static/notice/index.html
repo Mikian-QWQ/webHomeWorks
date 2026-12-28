@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="business-page">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="_csrf" content="">
   <title>班级公告 · 班级人员信息管理系统</title>
   <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
-  <link rel="stylesheet" href="/common/ui.css">
+  <link rel="stylesheet" href="/common/ui.css?v=nav-2">
   <link rel="stylesheet" href="/class/home.css">
   <link rel="stylesheet" href="notice.css">
   <script defer src="/webjars/jquery/3.7.1/jquery.min.js"></script>
@@ -18,7 +18,7 @@
 </head>
 <body class="ui-page">
 <header class="ui-header">
-  <nav class="ui-wrap ui-nav" aria-label="主导航">
+  <nav class="ui-wrap ui-nav business-nav" aria-label="主导航">
     <a class="ui-brand" href="/">
       <svg viewBox="0 0 36 36" width="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#216655"/><path d="M7 10Q13 10 17 13V27Q13 24 7 24M29 10Q23 10 19 13V27Q23 24 29 24" fill="#fff"/></svg>
       班级人员信息管理系统
@@ -72,7 +72,13 @@
         <div id="empty" hidden></div>
         <div id="detail" hidden>
           <h2 id="heading" tabindex="-1"></h2>
-          <div class="byline"><span id="author"></span><time id="published"></time></div>
+          <div class="byline">
+            <span id="author"></span><time id="published"></time>
+            <div id="manage" hidden>
+              <button type="button" id="edit">编辑公告</button>
+              <button type="button" id="remove">删除公告</button>
+            </div>
+          </div>
           <p id="content"></p>
           <h3>班级回复 <span id="total"></span></h3>
           <div id="replies" aria-live="polite"></div>
@@ -85,7 +91,7 @@
     </div>
 
   </div>
-  <dialog aria-labelledby="form-title">
+  <dialog id="editor" aria-labelledby="form-title">
     <form id="publish">
       <h2 id="form-title">发布公告</h2>
       <p id="destination"></p>
@@ -96,9 +102,18 @@
       <textarea id="body" class="form-control" rows="7" required maxlength="2000" placeholder="填写具体安排和注意事项"></textarea>
       <div class="actions">
         <button type="button" id="cancel">取消</button>
-        <button class="primary">确认发布</button>
+        <button class="primary" id="save">确认发布</button>
       </div>
     </form>
+  </dialog>
+  <dialog id="deletion" aria-labelledby="delete-title" aria-describedby="delete-warning">
+    <h2 id="delete-title">删除公告？</h2>
+    <p id="delete-warning">《<strong id="delete-name"></strong>》及其全部回复和阅读记录将被永久删除，无法恢复。</p>
+    <p id="deleteError" role="alert"></p>
+    <div class="actions">
+      <button type="button" id="keep" autofocus>取消</button>
+      <button type="button" id="confirmDelete">确认删除</button>
+    </div>
   </dialog>
 </main>
 </body>

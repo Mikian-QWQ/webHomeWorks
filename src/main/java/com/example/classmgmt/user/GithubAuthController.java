@@ -16,10 +16,15 @@ import org.springframework.web.server.ResponseStatusException;
 public class GithubAuthController {
     private final GithubAuthService github;
     private final SessionService sessions;
+    private final ThirdPartyAccountService accounts;
+    private final CurrentUser current;
 
-    public GithubAuthController(GithubAuthService github, SessionService sessions) {
+    public GithubAuthController(GithubAuthService github, SessionService sessions,
+                                ThirdPartyAccountService accounts, CurrentUser current) {
         this.github = github;
         this.sessions = sessions;
+        this.accounts = accounts;
+        this.current = current;
     }
 
     @ModelAttribute
@@ -99,6 +104,18 @@ public class GithubAuthController {
     @ResponseStatus(HttpStatus.CREATED)
     Map<String,?> register(HttpServletRequest request, @RequestBody Credentials input) {
         return Map.of("data", github.bind(request, input, true));
+    }
+
+    @GetMapping("/binding")
+    Map<String,?> binding() {
+        String login = accounts.githubLogin(current.currentUserId());
+        return Map.of("data", Map.of("bound", login != null, "login", login == null ? "" : login));
+    }
+
+    @PostMapping("/unbind")
+    Map<String,Boolean> unbind() {
+        accounts.unlinkGithub(current.currentUserId());
+        return Map.of("data", true);
     }
 
     @ExceptionHandler(ResponseStatusException.class)

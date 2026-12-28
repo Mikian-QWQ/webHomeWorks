@@ -34,6 +34,20 @@
 .security-settings { padding-block: var(--space-4); border-block: 1px solid var(--line); }
 .security-settings .ui-bar { margin-top: var(--space-3); color: var(--muted); font-size: var(--small); }
 .security-settings .ui-link { padding-block: var(--space-1); }
+#unbindGithub.ui-link {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--brand);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  padding: var(--space-1) 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#unbindGithub.ui-link:hover { color: var(--deep); }
+#unbindGithub.ui-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
 .verification-row {
   display: grid; grid-column: 1 / -1; gap: var(--space-2);
   grid-template-columns: minmax(0, 1fr) auto;

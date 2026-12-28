@@ -25,6 +25,15 @@ aside,#reader,#loading,#failure { background:white; border:1px solid #dfe9e5; bo
 #reader { margin:0; padding:28px 32px; overflow-wrap:anywhere }
 #heading { font-size:23px; line-height:1.45; outline:none; scroll-margin-top:18px }
 .byline { font-size:14px; margin:12px 0 22px; color:#296450 }
+#manage:not([hidden]) { display:flex; gap:4px; margin-left:auto }
+#manage button { padding:9px 12px; border-radius:8px; font-weight:600 }
+#edit { color:#18674f; background:#e7f5ee }
+#edit:hover { background:#d5eee4 }
+#remove { color:#a12929 }
+#remove:hover { background:#fff0ee }
+#deletion { width:min(420px,92%); overflow-wrap:anywhere }
+#confirmDelete { background:#ad3029; color:white; border-radius:9px; padding:9px 18px }
+#confirmDelete:hover { background:#8d261f }
 time { font-size:13px; color:#637a74 }
 #content,.reply p { white-space:pre-wrap; line-height:1.85; color:#2a4942 }
 #content { padding-bottom:24px; border-bottom:1px solid #e4ebe9; margin-bottom:22px; font-size:16px }
@@ -52,11 +61,15 @@ dialog p { margin-top:8px }
   .item { padding:10px 12px }
   .item span { margin:3px 0 }
   #heading { font-size:20px }
+  #manage { width:100%; margin:0 }
+  #manage button { min-height:44px }
+  dialog { padding:20px }
+  dialog .actions { flex-wrap:wrap }
 }
 
 #pages { text-align:center; padding-bottom:10px }
-#feedback:empty,#publishError:empty { display:none }
-#feedback,#publishError { color:#93421b; text-align:left; margin:10px 0 }
+#feedback:empty,dialog [role=alert]:empty { display:none }
+#feedback,dialog [role=alert] { color:#93421b; text-align:left; margin:10px 0 }
 button:disabled { opacity:.55; cursor:default }
 .form-select { max-width:100% }
 .board > * { min-width:0 }

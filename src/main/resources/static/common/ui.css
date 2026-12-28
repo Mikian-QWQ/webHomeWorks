@@ -1,3 +1,9 @@
+/* Reserve the viewport scrollbar gutter before page content overflows. */
+html.business-page { scrollbar-gutter: stable; }
+@supports not (scrollbar-gutter: stable) {
+  html.business-page { overflow-y: scroll; }
+}
+
 .ui-page {
   --brand: #176654;
   --deep: #105243;
@@ -41,7 +47,6 @@
   from { opacity: .001; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.ui-page > .ui-header,
 .ui-page > main {
   animation: ui-page-enter 220ms ease-out both;
 }
@@ -123,7 +128,7 @@
 }
 .inbox-link:hover { color: var(--deep); background: var(--mint); border-color: var(--line); }
 .inbox-link[aria-current="page"] { background: var(--mint); border-color: var(--line); }
-.app-user #account:empty + .inbox-link { display: none; }
+.app-user #account:empty + .inbox-link { visibility: hidden; }
 .ui-title, .ui-heading {
   font-weight: 700;
   line-height: 1.35;
@@ -244,7 +249,6 @@
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
   ::view-transition-new(root),
-  .ui-page > .ui-header,
   .ui-page > main,
   .ui-skeleton,
   .ui-button[aria-busy=true]::before { animation: none; }
@@ -261,4 +265,72 @@
   .ui-dialog { padding: 20px; }
   .ui-empty { padding-block: var(--space-8); }
   .ui-button { padding-inline: 12px; }
+}
+
+/* Keep account actions in the same place while the session loads. */
+.ui-nav.business-nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  max-width: 1160px;
+  gap: 12px;
+  align-items: center;
+}
+.business-nav .modules {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 44px;
+  order: 0;
+  margin: 0;
+}
+.business-nav .module {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-size: var(--small);
+  font-weight: 600;
+  border-bottom: 3px solid transparent;
+}
+.business-nav .module[aria-current] { border-bottom-color: var(--brand); }
+.business-nav .app-user {
+  display: flex;
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+  gap: 12px;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 44px;
+}
+.business-nav .app-user > :not(#account) { flex: none; }
+.business-nav #account {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 32px;
+}
+.business-nav #account .ui-avatar { margin-right: 8px; }
+.business-nav :is(#switch, .app-identity):not([hidden]) {
+  grid-column: 1 / -1;
+  order: 3;
+  justify-self: end;
+  max-width: 100%;
+}
+@media (max-width: 1120px) {
+  .ui-nav.business-nav { grid-template-columns: auto minmax(0, 1fr); }
+  .business-nav .modules { grid-column: 1 / -1; order: 2; }
+}
+@media (max-width: 680px) {
+  .ui-nav.business-nav { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .business-nav .modules { justify-content: space-between; gap: 6px; }
+  .business-nav .app-user { gap: 6px; }
+  .business-nav #account { margin-right: auto; }
+  .business-nav #logout { padding-inline: 10px; }
+}
+@media (max-width: 359px) {
+  .business-nav #account .ui-avatar { display: none; }
 }

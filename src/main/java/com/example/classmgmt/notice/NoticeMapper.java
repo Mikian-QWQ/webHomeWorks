@@ -42,6 +42,28 @@ public interface NoticeMapper {
     @Select("SELECT class_id FROM notice WHERE id = #{id}")
     Long classId(long id);
 
+    // 与班级角色变更共用班级行锁，同时锁定即将修改的公告。
+    @Select("""
+        SELECT c.id FROM class_info c JOIN notice n ON n.class_id = c.id
+        WHERE n.id = #{id} FOR UPDATE
+        """)
+    Long lockNoticeAndClass(long id);
+
+    @Update("UPDATE notice SET title = #{title}, body = #{body} WHERE id = #{id}")
+    void edit(long id, String title, String body);
+
+    @Delete("DELETE FROM notice_read WHERE notice_id = #{id}")
+    void deleteReads(long id);
+
+    @Delete("DELETE FROM notice_reply WHERE notice_id = #{id}")
+    void deleteReplies(long id);
+
+    @Delete("DELETE FROM notice_event WHERE notice_id = #{id}")
+    void deleteEvent(long id);
+
+    @Delete("DELETE FROM notice WHERE id = #{id}")
+    void delete(long id);
+
     @Select("""
         SELECT n.id, n.class_id, n.title, n.body, COALESCE(u.display_name, '已注销用户') AS author, n.created_at
         FROM notice n LEFT JOIN user_account u ON u.id = n.author_id WHERE n.id = #{id}
