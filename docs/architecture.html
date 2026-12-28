@@ -2223,7 +2223,7 @@ html&gt;body{padding:0;max-width:1000px;margin-inline:auto}&lt;/style&gt;
 &lt;/style&gt;
 &lt;div class=&quot;cm-heading&quot;&gt;
   &lt;h2&gt;班级人员信息管理系统&lt;/h2&gt;
-  &lt;div class=&quot;text-small text-muted cm-id&quot;&gt;feature-class · 88b9242 · Spring Boot 单体应用&lt;/div&gt;
+  &lt;div class=&quot;text-small text-muted cm-id&quot;&gt;main · 5ff8aff · Spring Boot 单体应用&lt;/div&gt;
 &lt;/div&gt;
 &lt;div class=&quot;cm-map&quot; role=&quot;group&quot; aria-label=&quot;Spring Boot 提供静态页面和接口。浏览器请求接口，后端读写 MySQL。&quot;&gt;
   &lt;div class=&quot;cm-piece&quot;&gt;
@@ -2301,170 +2301,285 @@ html&gt;body{padding:0;max-width:1000px;margin-inline:auto}&lt;/style&gt;
 &lt;/div&gt;
 &lt;script type=&quot;application/json&quot; id=&quot;cm-index&quot;&gt;
 [
-[&quot;&quot;,&quot;项目根目录&quot;,&quot;构建、配置与使用说明&quot;,{
-  &quot;README.md&quot;:&quot;本地启动、建库、设置超级管理员和验证入班流程的总入口。&quot;,
-  &quot;pom.xml&quot;:&quot;声明 Java 17、Spring Boot、MyBatis、前端 WebJars、测试依赖和打包插件。&quot;,
-  &quot;mvnw&quot;:&quot;macOS 和 Linux 的 Maven 启动脚本，可用 sh mvnw clean verify 执行验证。&quot;,
-  &quot;mvnw.cmd&quot;:&quot;Windows 的 Maven 启动脚本。&quot;,
-  &quot;.env.example&quot;:&quot;本地配置模板，列出数据库、超级管理员、GitHub、邮箱和推送变量。&quot;,
-  &quot;.gitignore&quot;:&quot;排除本机凭据、IDE 配置、构建产物和常见数据库备份。&quot;,
-  &quot;.gitattributes&quot;:&quot;约定 Maven 脚本、SQL 和部署文件的换行格式。&quot;
-}],
-[&quot;.mvn/wrapper&quot;,&quot;Maven 版本&quot;,{
-  &quot;maven-wrapper.properties&quot;:&quot;固定 Wrapper 下载的 Maven 版本和发行包地址。&quot;
-}],
-[&quot;src/main/resources&quot;,&quot;运行配置与浏览器页面&quot;,{
-  &quot;application.yml&quot;:&quot;将环境变量映射到数据库、端口、权限、会话和消息配置，关闭启动时自动执行 SQL。&quot;
-}],
-[&quot;static&quot;,&quot;首页及各功能的网页资源&quot;,{
-  &quot;index.html&quot;:&quot;访问 / 时打开的“我的班级”首页，提供班级工作台、各模块导航和权限管理入口。&quot;
-}],
-[&quot;static/class&quot;,&quot;班级工作台与超级管理员页面&quot;,{
-  &quot;home.js&quot;:&quot;加载账号和班级上下文，切换班级、筛选名单、建班、编辑、移除成员和退班。&quot;,
-  &quot;home.css&quot;:&quot;首页导航、班级概览、名单和响应式布局，部分样式供其他页面复用。&quot;,
-  &quot;admin.html&quot;:&quot;“权限管理”页面，包含账号管理、班级管理、成员列表和确认框。&quot;,
-  &quot;admin.js&quot;:&quot;请求 /api/admin，负责搜索、授权、调整角色、删除账号与解散班级的交互。&quot;,
-  &quot;admin.css&quot;:&quot;设置管理页的选项卡、列表、危险操作和手机布局。&quot;,
-  &quot;manage.html&quot;:&quot;独立的班级管理页，包含班级列表、成员表格和编辑对话框。&quot;,
-  &quot;manage.js&quot;:&quot;驱动独立管理页，加载班级、切换演示身份、修改班级和移除成员。&quot;,
-  &quot;manage.css&quot;:&quot;独立管理页的侧栏、表格及对话框样式。&quot;,
-  &quot;campus.svg&quot;:&quot;首页和账号页共用的校园背景插图。&quot;
-}],
-[&quot;static/user&quot;,&quot;登录、个人资料与账号安全&quot;,{
-  &quot;login.html&quot;:&quot;本地登录、注册和 GitHub 授权入口。&quot;,
-  &quot;profile.html&quot;:&quot;展示当前账号、用户编号和账号安全操作入口。&quot;,
-  &quot;account.js&quot;:&quot;处理登录、注册、个人资料、退出、GitHub 授权轮询与首次绑定。&quot;,
-  &quot;password.html&quot;:&quot;邮箱绑定与解绑、修改密码和找回密码的表单。&quot;,
-  &quot;password.js&quot;:&quot;处理验证码发送、倒计时、密码校验和账号安全请求。&quot;,
-  &quot;account.css&quot;:&quot;登录、个人资料和安全表单的共用布局。&quot;,
-  &quot;sky.svg&quot;:&quot;账号页面的天空背景插图。&quot;
-}],
-[&quot;static/application&quot;,&quot;入班申请与审批&quot;,{
-  &quot;join.html&quot;:&quot;学生填写邀请码、核对班级和查看申请记录的页面。&quot;,
-  &quot;join.js&quot;:&quot;查询邀请码、提交入班申请并刷新本人的申请状态。&quot;,
-  &quot;audit.html&quot;:&quot;班级管理员查看申请、通过或拒绝的页面。&quot;,
-  &quot;audit.js&quot;:&quot;按班级和状态读取申请，提交审批决定和理由。&quot;,
-  &quot;app.css&quot;:&quot;入班、审批与消息记录页面共用的表格、状态和弹窗样式。&quot;
-}],
-[&quot;static/message&quot;,&quot;个人与班级消息记录&quot;,{
-  &quot;messages.html&quot;:&quot;展示个人消息和管理员可见的班级推送记录。&quot;,
-  &quot;messages.js&quot;:&quot;切换消息视图、选择班级、请求消息记录并展示投递状态。&quot;
-}],
-[&quot;static/common&quot;,&quot;前端通用工具&quot;,{
-  &quot;api.js&quot;:&quot;统一同源 JSON 请求，携带 CSRF 令牌，处理令牌刷新、超时与错误。&quot;,
-  &quot;session.js&quot;:&quot;为入班、审批和消息页读取当前身份与 CSRF 令牌，支持切换本地演示用户。&quot;,
-  &quot;ui.js&quot;:&quot;封装输入校验、字数提示、按钮忙碌状态和复制操作。&quot;,
-  &quot;ui.css&quot;:&quot;全站基础颜色、字体、按钮、表单、对话框和移动端样式。&quot;
-}],
-[&quot;static/vendor&quot;,&quot;前端第三方库&quot;,{
-  &quot;qrcodegen.js&quot;:&quot;在浏览器内生成 GitHub 设备授权二维码。&quot;
-}],
-[&quot;src/main/java/com/example/classmgmt&quot;,&quot;Spring Boot 后端&quot;,{
-  &quot;Application.java&quot;:&quot;启动应用，加载工作目录下可选的 .env，扫描同包及下级包中的组件。&quot;
-}],
-[&quot;classmanage&quot;,&quot;班级、成员与全站权限&quot;,{
-  &quot;controller/ClassController.java&quot;:&quot;接收 /api/classes 请求，提供上下文、建班、改班、成员名单、移除和退班接口。&quot;,
-  &quot;controller/AdminController.java&quot;:&quot;限制 /api/admin 仅供超级管理员访问，校验写请求令牌和确认字段。&quot;,
-  &quot;controller/ClassErrors.java&quot;:&quot;把班级与权限接口的输入、权限和数据库异常转成 HTTP 错误响应。&quot;,
-  &quot;controller/DemoController.java&quot;:&quot;仅在本地演示环境提供样例班级列表。&quot;,
-  &quot;controller/SampleController.java&quot;:&quot;仅在本地显式启用演示身份后，提供测试身份切换接口。&quot;,
-  &quot;service/ClassSession.java&quot;:&quot;解析登录用户或本地演示身份，读取会话并检查 CSRF 令牌。&quot;,
-  &quot;service/ClassService.java&quot;:&quot;执行建班、编辑、退班与成员变更等规则，对外提供成员和管理员资格判断。&quot;,
-  &quot;service/AdminService.java&quot;:&quot;判断建班资格，管理授权和角色，保护最后一名管理员，事务内解散班级或删除账号。&quot;,
-  &quot;mapper/ManagementMapper.java&quot;:&quot;日常班级和成员的 SQL，包括查名单、锁定班级、写入成员与统计管理员。&quot;,
-  &quot;mapper/AdminMapper.java&quot;:&quot;查询全站账号和班级，更新授权、角色与创建者，清理删除操作涉及的关联数据。&quot;,
-  &quot;mapper/ClassMapper.java&quot;:&quot;只查询符合预设编号和邀请码的演示班级摘要。&quot;,
-  &quot;entity/ClassModels.java&quot;:&quot;定义班级输入、详情、成员、邀请码预览、用户身份和账号权限的数据结构。&quot;,
-  &quot;entity/ClassSummary.java&quot;:&quot;提供班级编号、名称、简介和人数，供全站列表及演示接口使用。&quot;
-}],
-[&quot;user&quot;,&quot;账号、登录与身份验证&quot;,{
-  &quot;AuthController.java&quot;:&quot;提供 CSRF 令牌、本地注册、登录、查询当前用户和退出接口。&quot;,
-  &quot;AccountService.java&quot;:&quot;通过 JdbcTemplate 读写本地账号，用 BCrypt 处理密码，计算登录会话的密码版本。&quot;,
-  &quot;CurrentUser.java&quot;:&quot;从会话读取真实登录用户编号，未登录则返回 401。&quot;,
-  &quot;SessionService.java&quot;:&quot;登录时重建会话，保存身份和密码版本，生成与核验 CSRF 令牌。&quot;,
-  &quot;PasswordSessionInterceptor.java&quot;:&quot;在 API 请求前核对密码版本，让改密或删号前的旧会话失效。&quot;,
-  &quot;PasswordController.java&quot;:&quot;校验邮箱与密码请求，读写绑定邮箱，处理改密和找回。&quot;,
-  &quot;EmailCodes.java&quot;:&quot;在内存管理验证码与有效期，限制发送和尝试次数，并调用邮件服务。&quot;,
-  &quot;MailConfiguration.java&quot;:&quot;按 QQ 邮箱配置创建 SMTP 发件客户端。&quot;,
-  &quot;GithubAuthController.java&quot;:&quot;处理 GitHub 设备授权、网页回调、待绑定身份和绑定请求。&quot;,
-  &quot;GithubAuthService.java&quot;:&quot;管理 GitHub 授权状态、轮询、取消、过期与登录流程。&quot;,
-  &quot;GithubClient.java&quot;:&quot;约定 GitHub 授权客户端的操作和返回数据，便于测试替换。&quot;,
-  &quot;GithubHttpClient.java&quot;:&quot;通过 HTTP 请求 GitHub，获取授权结果和用户身份。&quot;,
-  &quot;ThirdPartyAccountService.java&quot;:&quot;校验已有账号或注册新账号，在同一事务中绑定 GitHub 身份。&quot;,
-  &quot;ThirdPartyAccountMapper.java&quot;:&quot;按 GitHub 数值 ID 查询本地账号，写入第三方绑定记录。&quot;
-}],
-[&quot;application&quot;,&quot;入班申请与审批业务&quot;,{
-  &quot;controller/ApplicationController.java&quot;:&quot;提供邀请码预览、提交申请、本人记录、管理员列表与审核接口。&quot;,
-  &quot;controller/ApplicationErrors.java&quot;:&quot;统一处理入班和消息接口的业务、校验及数据库异常。&quot;,
-  &quot;service/ApplicationService.java&quot;:&quot;阻止重复申请，校验审批权限，协调更新申请、通过时加人和创建通知。&quot;,
-  &quot;mapper/ApplicationMapper.java&quot;:&quot;写入申请、查询待审项、按条件分页、更新审核状态和理由。&quot;,
-  &quot;entity/ApplicationModels.java&quot;:&quot;定义申请记录、提交结果和含申请人及审核人信息的展示数据。&quot;
-}],
-[&quot;message&quot;,&quot;消息记录、投递与重试&quot;,{
-  &quot;controller/MessageController.java&quot;:&quot;提供个人收件记录和按班级分页的推送记录接口。&quot;,
-  &quot;service/PushService.java&quot;:&quot;为审批结果和公告提醒创建去重任务，事务提交后发送，定时处理重试。&quot;,
-  &quot;service/PushTransaction.java&quot;:&quot;用独立事务领取推送任务并提交状态变化，隔离外部渠道调用。&quot;,
-  &quot;mapper/PushMapper.java&quot;:&quot;读写 push_log，查询收件记录、领取任务、更新回执和重试状态。&quot;,
-  &quot;entity/PushModels.java&quot;:&quot;定义内部推送任务和前端可见的消息数据。&quot;,
-  &quot;channel/PushChannel.java&quot;:&quot;规定每个推送渠道要提供的名称和发送方法。&quot;,
-  &quot;channel/SendResult.java&quot;:&quot;区分已受理、明确失败和结果未知，保存回执或错误原因。&quot;,
-  &quot;channel/SimulatedPushChannel.java&quot;:&quot;默认模拟渠道，生成受理回执，不向外部发送消息。&quot;,
-  &quot;channel/WeComWebhookPushChannel.java&quot;:&quot;通过企业微信群机器人 Webhook 发送通知并判断投递结果。&quot;,
-  &quot;config/PushSchedulingConfig.java&quot;:&quot;开启 Spring 定时任务，让推送服务可以定期处理待重试记录。&quot;
-}],
-[&quot;common&quot;,&quot;后端通用组件&quot;,{
-  &quot;ApiException.java&quot;:&quot;携带 HTTP 状态码、业务错误码和提示文字的异常。&quot;,
-  &quot;PageResult.java&quot;:&quot;封装分页列表、当前页、每页大小和总数。&quot;,
-  &quot;HealthController.java&quot;:&quot;响应 GET /api/health，表明应用进程能处理请求，不检查数据库。&quot;
-}],
-[&quot;database&quot;,&quot;MySQL 建库、建表与结构升级&quot;,{
-  &quot;00_database.sql&quot;:&quot;创建使用 utf8mb4 的 class_management 数据库。&quot;,
-  &quot;01_user.sql&quot;:&quot;创建 user_account，最初只含用户编号和显示名称。&quot;,
-  &quot;02_class.sql&quot;:&quot;创建 class_info 和 class_member，保存班级与用户在班内的角色。&quot;,
-  &quot;03_student_no.sql&quot;:&quot;给用户表增加唯一学号 student_no。&quot;,
-  &quot;04_application.sql&quot;:&quot;创建 class_application，保存入班申请与审批结果，限制重复待审。&quot;,
-  &quot;05_push.sql&quot;:&quot;创建 push_log，保存推送任务、去重键、发送状态、重试和回执。&quot;,
-  &quot;07_user_auth.sql&quot;:&quot;为用户表增加唯一登录账号和密码哈希。&quot;,
-  &quot;08_third_party_auth.sql&quot;:&quot;创建 third_party_account，关联 GitHub 身份与本地用户。&quot;,
-  &quot;09_account_email.sql&quot;:&quot;创建 account_email，记录已验证的邮箱及验证时间。&quot;,
-  &quot;10_class_creator.sql&quot;:&quot;创建 class_creator，保存超级管理员授予用户的建班权限。&quot;,
-  &quot;local/01_demo.sql&quot;:&quot;在用户、班级和成员表均为空时写入本地演示数据。&quot;,
-  &quot;local/02_student_no.sql&quot;:&quot;仅给指定的演示用户补上虚构学号。&quot;
-}],
-[&quot;src/test/java/com/example/classmgmt&quot;,&quot;后端自动化测试&quot;,{
-  &quot;ApplicationTests.java&quot;:&quot;验证首页、健康接口、演示数据隔离、资源和数据库约束。&quot;,
-  &quot;WorkspaceTests.java&quot;:&quot;串起注册、登录、创建与编辑班级、跨账号权限检查及退出。&quot;,
-  &quot;AccountSessionTests.java&quot;:&quot;检查账号注册、登录、会话更新和 CSRF 令牌。&quot;,
-  &quot;GithubTests.java&quot;:&quot;模拟 GitHub 授权、回调、轮询、绑定冲突与异常。&quot;,
-  &quot;PasswordTests.java&quot;:&quot;验证邮箱绑定、验证码限制、改密、找回密码和旧会话失效。&quot;,
-  &quot;ClassManagementTests.java&quot;:&quot;检查建班、编辑、移除成员、管理员保护和跨班权限。&quot;,
-  &quot;AdminTests.java&quot;:&quot;验证超级管理员权限、删除账号、角色变更、退班、解散及事务回滚。&quot;,
-  &quot;ApplicationWorkflowTests.java&quot;:&quot;验证申请、审批、加人、消息去重和失败回滚等完整流程。&quot;,
-  &quot;PushRetryTests.java&quot;:&quot;验证明确失败的消息会重试并在达到次数上限后停止。&quot;,
-  &quot;PushUnknownTests.java&quot;:&quot;验证投递结果未知时不会自动重发。&quot;,
-  &quot;MissingTablesTests.java&quot;:&quot;检查缺表时错误响应隐藏 SQL，健康接口仍可访问。&quot;,
-  &quot;ProductionProfileTests.java&quot;:&quot;检查生产环境使用真实登录身份并禁用演示能力。&quot;
-}],
-[&quot;e2e&quot;,&quot;浏览器端到端测试&quot;,{
-  &quot;Fixture.java&quot;:&quot;启动隔离测试服务，模拟 GitHub、邮件收件箱和时间变化。&quot;,
-  &quot;run.py&quot;:&quot;用 Playwright 驱动 Chrome，验证用户流程和多种屏幕宽度，保存截图。&quot;
-}],
-[&quot;deploy&quot;,&quot;服务器部署模板&quot;,{
-  &quot;class-management.service&quot;:&quot;systemd 服务模板，指定运行用户、配置文件、启动命令及失败重启策略。&quot;,
-  &quot;nginx-location.conf&quot;:&quot;Nginx 反向代理片段，将站点请求转发至本机 Spring Boot 服务。&quot;
-}],
-[&quot;docs&quot;,&quot;接口、联调、部署与团队资料&quot;,{
-  &quot;api.md&quot;:&quot;汇总 HTTP 接口、参数、响应与权限约定。&quot;,
-  &quot;application.md&quot;:&quot;说明入班审核、消息投递、失败重试和联调步骤。&quot;,
-  &quot;auth.md&quot;:&quot;说明本地账号、GitHub 授权、邮箱与密码管理。&quot;,
-  &quot;deploy.md&quot;:&quot;说明服务器上的应用配置、启动、验收与回滚。&quot;,
-  &quot;test.md&quot;:&quot;按时间记录测试覆盖范围、运行结果和待验证事项。&quot;,
-  &quot;team/bao.md&quot;:&quot;鲍建华的公告模块分工和本机启动记录。&quot;,
-  &quot;team/hu.md&quot;:&quot;胡明昊的成员记录，目前只写了姓名。&quot;,
-  &quot;team/wei.md&quot;:&quot;魏建宇的入班审核、消息推送完成情况及页面入口。&quot;,
-  &quot;team/xu.md&quot;:&quot;徐浩航的账号、扫码登录与邮箱找回分工记录。&quot;,
-  &quot;魏建宇-班级人员信息管理系统文献综述.docx&quot;:&quot;班级人员信息管理系统的课程文献综述。&quot;
-}]
+  [
+    &quot;&quot;,
+    &quot;项目根目录&quot;,
+    &quot;构建、配置与使用说明&quot;,
+    {
+      &quot;README.md&quot;: &quot;本地启动、建库、设置超级管理员和验证入班、公告、头像流程的总入口。&quot;,
+      &quot;pom.xml&quot;: &quot;声明 Java 17、Spring Boot、MyBatis、前端 WebJars、测试依赖和打包插件。&quot;,
+      &quot;mvnw&quot;: &quot;macOS 和 Linux 的 Maven 启动脚本，可用 sh mvnw clean verify 执行验证。&quot;,
+      &quot;mvnw.cmd&quot;: &quot;Windows 的 Maven 启动脚本。&quot;,
+      &quot;.env.example&quot;: &quot;本地配置模板，列出数据库、超级管理员、GitHub、邮箱和推送变量。&quot;,
+      &quot;.gitignore&quot;: &quot;排除上传头像目录、本机凭据、IDE 配置、测试缓存和构建产物。&quot;,
+      &quot;.gitattributes&quot;: &quot;约定 Maven 脚本、SQL 和部署文件的换行格式。&quot;
+    }
+  ],
+  [
+    &quot;.mvn/wrapper&quot;,
+    &quot;Maven 版本&quot;,
+    {
+      &quot;maven-wrapper.properties&quot;: &quot;固定 Wrapper 下载的 Maven 版本和发行包地址。&quot;
+    }
+  ],
+  [
+    &quot;src/main/resources&quot;,
+    &quot;运行配置与浏览器页面&quot;,
+    {
+      &quot;application.yml&quot;: &quot;将环境变量映射到数据库、端口、上传大小限制、权限、会话和消息配置，关闭启动时自动执行 SQL。&quot;
+    }
+  ],
+  [
+    &quot;static&quot;,
+    &quot;首页及各功能的网页资源&quot;,
+    {
+      &quot;index.html&quot;: &quot;访问 / 时打开的“我的班级”首页，提供统一业务顶栏、班级工作台、各模块导航和权限管理入口。&quot;
+    }
+  ],
+  [
+    &quot;static/class&quot;,
+    &quot;班级工作台与超级管理员页面&quot;,
+    {
+      &quot;home.js&quot;: &quot;加载账号和班级上下文，切换班级、筛选名单、建班、编辑、移除成员和退班，并渲染成员头像。&quot;,
+      &quot;home.css&quot;: &quot;首页导航、班级概览、名单和响应式布局，部分样式供其他页面复用。&quot;,
+      &quot;admin.html&quot;: &quot;“权限管理”页面，包含账号管理、班级管理、成员列表和确认框。&quot;,
+      &quot;admin.js&quot;: &quot;请求 /api/admin，负责搜索、授权、调整角色、删除账号与解散班级的交互。&quot;,
+      &quot;admin.css&quot;: &quot;设置管理页的选项卡、列表、危险操作和手机布局。&quot;,
+      &quot;manage.html&quot;: &quot;独立的班级管理页，包含班级列表、成员表格和编辑对话框。&quot;,
+      &quot;manage.js&quot;: &quot;驱动独立管理页，加载班级、切换演示身份、修改班级和移除成员。&quot;,
+      &quot;manage.css&quot;: &quot;独立管理页的侧栏、表格及对话框样式。&quot;,
+      &quot;campus.svg&quot;: &quot;首页和账号页共用的校园背景插图。&quot;
+    }
+  ],
+  [
+    &quot;static/user&quot;,
+    &quot;登录、个人资料与账号安全&quot;,
+    {
+      &quot;login.html&quot;: &quot;本地登录、注册和 GitHub 授权入口。&quot;,
+      &quot;profile.html&quot;: &quot;展示当前账号、用户编号、头像上传预览，以及邮箱与 GitHub 绑定管理入口。&quot;,
+      &quot;account.js&quot;: &quot;处理登录、注册、个人资料、头像裁剪上传、GitHub 授权轮询、绑定与解绑，以及退出。&quot;,
+      &quot;password.html&quot;: &quot;邮箱绑定与解绑、修改密码和找回密码的表单。&quot;,
+      &quot;password.js&quot;: &quot;处理验证码发送、倒计时、密码校验和账号安全请求。&quot;,
+      &quot;account.css&quot;: &quot;登录、个人资料、头像编辑器和安全表单的共用布局。&quot;,
+      &quot;sky.svg&quot;: &quot;账号页面的天空背景插图。&quot;
+    }
+  ],
+  [
+    &quot;static/application&quot;,
+    &quot;入班申请与审批&quot;,
+    {
+      &quot;join.html&quot;: &quot;学生填写邀请码、核对班级和查看申请记录的页面。&quot;,
+      &quot;join.js&quot;: &quot;查询邀请码、提交入班申请并刷新本人的申请状态。&quot;,
+      &quot;audit.html&quot;: &quot;班级管理员查看申请、通过或拒绝的页面。&quot;,
+      &quot;audit.js&quot;: &quot;按班级和状态读取申请，提交审批决定和理由。&quot;,
+      &quot;app.css&quot;: &quot;入班、审批与收件箱页面共用的表格、状态、邮件卡片和弹窗样式。&quot;
+    }
+  ],
+  [
+    &quot;static/notice&quot;,
+    &quot;班级公告阅读与管理&quot;,
+    {
+      &quot;index.html&quot;: &quot;“班级公告”页面，提供公告列表、未读筛选、详情阅读、回复、发布、编辑和删除弹窗。&quot;,
+      &quot;notice.js&quot;: &quot;请求 /api/notices，处理选班、筛选分页、阅读标记、发布、编辑、删除确认和回复。&quot;,
+      &quot;notice.css&quot;: &quot;公告列表、阅读区、回复卡片、编辑与删除对话框以及移动端适配样式。&quot;
+    }
+  ],
+  [
+    &quot;static/message&quot;,
+    &quot;个人收件箱与班级消息记录&quot;,
+    {
+      &quot;messages.html&quot;: &quot;“我的收件箱”页面，展示个人收到的消息和管理员可见的班级推送记录。&quot;,
+      &quot;messages.js&quot;: &quot;加载个人收件箱与管理员班级推送记录，切换班级并展示投递状态和回执。&quot;
+    }
+  ],
+  [
+    &quot;static/common&quot;,
+    &quot;前端通用工具&quot;,
+    {
+      &quot;api.js&quot;: &quot;统一同源 JSON 及表单上传请求，携带 CSRF 令牌，处理令牌刷新、超时与错误。&quot;,
+      &quot;nav.js&quot;: &quot;同步业务页顶部导航栏的用户头像、显示名称、账号入口及退出登录事件。&quot;,
+      &quot;session.js&quot;: &quot;为入班、审批、公告和收件箱页读取当前身份与 CSRF 令牌，支持切换本地演示用户。&quot;,
+      &quot;ui.js&quot;: &quot;封装头像渲染、输入校验、字数提示、按钮忙碌状态和复制操作。&quot;,
+      &quot;ui.css&quot;: &quot;全站基础颜色、统一业务顶栏、头像样式、按钮、表单、对话框和移动端样式。&quot;
+    }
+  ],
+  [
+    &quot;static/vendor&quot;,
+    &quot;前端第三方库&quot;,
+    {
+      &quot;qrcodegen.js&quot;: &quot;在浏览器内生成 GitHub 设备授权二维码。&quot;
+    }
+  ],
+  [
+    &quot;src/main/java/com/example/classmgmt&quot;,
+    &quot;Spring Boot 后端&quot;,
+    {
+      &quot;Application.java&quot;: &quot;启动应用，加载工作目录下可选的 .env，扫描同包及下级包中的组件。&quot;
+    }
+  ],
+  [
+    &quot;classmanage&quot;,
+    &quot;班级、成员与全站权限&quot;,
+    {
+      &quot;controller/ClassController.java&quot;: &quot;接收 /api/classes 请求，提供上下文、建班、改班、成员名单、移除和退班接口。&quot;,
+      &quot;controller/AdminController.java&quot;: &quot;限制 /api/admin 仅供超级管理员访问，校验写请求令牌和确认字段。&quot;,
+      &quot;controller/ClassErrors.java&quot;: &quot;把班级与权限接口的输入、权限和数据库异常转成 HTTP 错误响应。&quot;,
+      &quot;controller/DemoController.java&quot;: &quot;仅在本地演示环境提供样例班级列表。&quot;,
+      &quot;controller/SampleController.java&quot;: &quot;仅在本地显式启用演示身份后，提供测试身份切换接口。&quot;,
+      &quot;service/ClassSession.java&quot;: &quot;解析登录用户或本地演示身份，读取会话并检查 CSRF 令牌。&quot;,
+      &quot;service/ClassService.java&quot;: &quot;执行建班、编辑、退班与成员变更等规则，对外提供成员和管理员资格判断。&quot;,
+      &quot;service/AdminService.java&quot;: &quot;判断建班资格，管理授权和角色，保护最后一名管理员，事务内解散班级或删除账号并清理头像。&quot;,
+      &quot;mapper/ManagementMapper.java&quot;: &quot;日常班级和成员的 SQL，包括查名单（含头像）、锁定班级、写入成员与统计管理员。&quot;,
+      &quot;mapper/AdminMapper.java&quot;: &quot;查询全站账号和班级，更新授权、角色与创建者，清理删除操作涉及的关联数据。&quot;,
+      &quot;mapper/ClassMapper.java&quot;: &quot;只查询符合预设编号和邀请码的演示班级摘要。&quot;,
+      &quot;entity/ClassModels.java&quot;: &quot;定义班级输入、详情、成员（含头像）、邀请码预览、用户身份和账号权限的数据结构。&quot;,
+      &quot;entity/ClassSummary.java&quot;: &quot;提供班级编号、名称、简介和人数，供全站列表及演示接口使用。&quot;
+    }
+  ],
+  [
+    &quot;user&quot;,
+    &quot;账号、登录、头像与安全&quot;,
+    {
+      &quot;AuthController.java&quot;: &quot;提供 CSRF 令牌、本地注册、登录、当前用户、上传头像和退出接口。&quot;,
+      &quot;AccountService.java&quot;: &quot;通过 JdbcTemplate 读写本地账号与头像路径，用 BCrypt 处理密码，计算会话密码版本。&quot;,
+      &quot;AvatarController.java&quot;: &quot;提供 GET /api/avatars/{name}，返回当前用户可见的 PNG 头像并禁用缓存。&quot;,
+      &quot;AvatarService.java&quot;: &quot;校验并居中裁剪上传图片为 256×256 PNG 存盘，核验同班可见性，事务后清理旧头像。&quot;,
+      &quot;CurrentUser.java&quot;: &quot;从会话读取真实登录用户编号，未登录则返回 401。&quot;,
+      &quot;SessionService.java&quot;: &quot;登录时重建会话，保存身份和密码版本，生成与核验 CSRF 令牌。&quot;,
+      &quot;PasswordSessionInterceptor.java&quot;: &quot;在 API 请求前核对密码版本，让改密或删号前的旧会话失效。&quot;,
+      &quot;PasswordController.java&quot;: &quot;校验邮箱与密码请求，读写绑定邮箱，处理改密和找回。&quot;,
+      &quot;EmailCodes.java&quot;: &quot;在内存管理验证码与有效期，限制发送和尝试次数，并调用邮件服务。&quot;,
+      &quot;MailConfiguration.java&quot;: &quot;按 QQ 邮箱配置创建 SMTP 发件客户端。&quot;,
+      &quot;GithubAuthController.java&quot;: &quot;处理 GitHub 设备授权、网页回调、待绑定身份、绑定与查询/解绑请求。&quot;,
+      &quot;GithubAuthService.java&quot;: &quot;管理 GitHub 授权状态、轮询、取消、过期与登录流程。&quot;,
+      &quot;GithubClient.java&quot;: &quot;约定 GitHub 授权客户端的操作和返回数据，便于测试替换。&quot;,
+      &quot;GithubHttpClient.java&quot;: &quot;通过 HTTP 请求 GitHub，获取授权结果和用户身份。&quot;,
+      &quot;ThirdPartyAccountService.java&quot;: &quot;校验已有账号或注册新账号，在同一事务中绑定或解除 GitHub 身份。&quot;,
+      &quot;ThirdPartyAccountMapper.java&quot;: &quot;按 GitHub ID 或用户编号查询、写入及解除第三方绑定记录。&quot;
+    }
+  ],
+  [
+    &quot;application&quot;,
+    &quot;入班申请与审批业务&quot;,
+    {
+      &quot;controller/ApplicationController.java&quot;: &quot;提供邀请码预览、提交申请、本人记录、管理员列表与审核接口。&quot;,
+      &quot;controller/ApplicationErrors.java&quot;: &quot;统一处理入班和消息接口的业务、校验及数据库异常。&quot;,
+      &quot;service/ApplicationService.java&quot;: &quot;阻止重复申请，校验审批权限，协调更新申请、通过时加人和创建通知。&quot;,
+      &quot;mapper/ApplicationMapper.java&quot;: &quot;写入申请、查询待审项、按条件分页、更新审核状态和理由。&quot;,
+      &quot;entity/ApplicationModels.java&quot;: &quot;定义申请记录、提交结果和含申请人及审核人信息的展示数据。&quot;
+    }
+  ],
+  [
+    &quot;notice&quot;,
+    &quot;班级公告与回复业务&quot;,
+    {
+      &quot;NoticeController.java&quot;: &quot;接收 /api/notices 请求，提供发布、列表、详情、编辑、删除、已读和回复接口。&quot;,
+      &quot;NoticeErrors.java&quot;: &quot;统一处理公告接口的输入校验、权限、缺失与数据库异常。&quot;,
+      &quot;NoticeService.java&quot;: &quot;核对本班成员和管理员权限，事务内保存公告、标记已读并交接提醒，支持编辑、删除和回复。&quot;,
+      &quot;NoticeMapper.java&quot;: &quot;执行公告、已读、回复和交接记录的 SQL，锁定班级校验权限并兼容旧库删除关联记录。&quot;,
+      &quot;NoticeModels.java&quot;: &quot;定义发布、编辑、回复输入以及列表、分页、详情和主键回写的数据结构。&quot;
+    }
+  ],
+  [
+    &quot;message&quot;,
+    &quot;消息记录、投递与重试&quot;,
+    {
+      &quot;controller/MessageController.java&quot;: &quot;提供个人收件记录和按班级分页的推送记录接口。&quot;,
+      &quot;service/PushService.java&quot;: &quot;为审批结果和公告提醒创建去重任务，事务提交后发送，定时处理重试。&quot;,
+      &quot;service/PushTransaction.java&quot;: &quot;用独立事务领取推送任务并提交状态变化，隔离外部渠道调用。&quot;,
+      &quot;mapper/PushMapper.java&quot;: &quot;读写 push_log，查询收件记录、领取任务、更新回执和重试状态。&quot;,
+      &quot;entity/PushModels.java&quot;: &quot;定义内部推送任务和前端可见的消息数据。&quot;,
+      &quot;channel/PushChannel.java&quot;: &quot;规定每个推送渠道要提供的名称和发送方法。&quot;,
+      &quot;channel/SendResult.java&quot;: &quot;区分已受理、明确失败和结果未知，保存回执或错误原因。&quot;,
+      &quot;channel/SimulatedPushChannel.java&quot;: &quot;默认模拟渠道，生成受理回执，不向外部发送消息。&quot;,
+      &quot;channel/WeComWebhookPushChannel.java&quot;: &quot;通过企业微信群机器人 Webhook 发送通知并判断投递结果。&quot;,
+      &quot;config/PushSchedulingConfig.java&quot;: &quot;开启 Spring 定时任务，让推送服务可以定期处理待重试记录。&quot;
+    }
+  ],
+  [
+    &quot;common&quot;,
+    &quot;后端通用组件&quot;,
+    {
+      &quot;ApiException.java&quot;: &quot;携带 HTTP 状态码、业务错误码和提示文字的异常。&quot;,
+      &quot;PageResult.java&quot;: &quot;封装分页列表、当前页、每页大小和总数。&quot;,
+      &quot;HealthController.java&quot;: &quot;响应 GET /api/health，表明应用进程能处理请求，不检查数据库。&quot;
+    }
+  ],
+  [
+    &quot;database&quot;,
+    &quot;MySQL 建库、建表与结构升级&quot;,
+    {
+      &quot;00_database.sql&quot;: &quot;创建使用 utf8mb4 的 class_management 数据库。&quot;,
+      &quot;01_user.sql&quot;: &quot;创建 user_account，包含用户编号、显示名称和可选头像路径 avatar_url。&quot;,
+      &quot;02_class.sql&quot;: &quot;创建 class_info 和 class_member，保存班级与用户在班内的角色。&quot;,
+      &quot;03_student_no.sql&quot;: &quot;给用户表增加唯一学号 student_no。&quot;,
+      &quot;04_application.sql&quot;: &quot;创建 class_application，保存入班申请与审批结果，限制重复待审。&quot;,
+      &quot;05_push.sql&quot;: &quot;创建 push_log，保存推送任务、去重键、发送状态、重试和回执。&quot;,
+      &quot;06_notice.sql&quot;: &quot;创建 notice、notice_read、notice_reply 和 notice_event，保存公告、已读、回复与提醒交接记录。&quot;,
+      &quot;07_user_auth.sql&quot;: &quot;为用户表增加唯一登录账号和密码哈希。&quot;,
+      &quot;08_third_party_auth.sql&quot;: &quot;创建 third_party_account，关联 GitHub 身份与本地用户。&quot;,
+      &quot;09_account_email.sql&quot;: &quot;创建 account_email，记录已验证的邮箱及验证时间。&quot;,
+      &quot;10_class_creator.sql&quot;: &quot;创建 class_creator，保存超级管理员授予用户的建班权限。&quot;,
+      &quot;local/01_demo.sql&quot;: &quot;在用户、班级和成员表均为空时写入本地演示数据。&quot;,
+      &quot;local/02_student_no.sql&quot;: &quot;仅给指定的演示用户补上虚构学号。&quot;,
+      &quot;upgrade/06_notice_delete_rules.sql&quot;: &quot;将旧版公告四张表的无名外键升级为级联删除或作者置空。&quot;,
+      &quot;upgrade/11_avatar.sql&quot;: &quot;为缺少 avatar_url 字段的旧版 user_account 表补充头像路径列。&quot;
+    }
+  ],
+  [
+    &quot;src/test/java/com/example/classmgmt&quot;,
+    &quot;后端自动化测试&quot;,
+    {
+      &quot;ApplicationTests.java&quot;: &quot;验证首页、健康接口、演示数据隔离、资源和数据库约束。&quot;,
+      &quot;WorkspaceTests.java&quot;: &quot;串起注册、登录、创建与编辑班级、跨账号权限检查及退出。&quot;,
+      &quot;AccountSessionTests.java&quot;: &quot;检查账号注册、登录、会话更新和 CSRF 令牌。&quot;,
+      &quot;GithubTests.java&quot;: &quot;模拟 GitHub 授权、回调、轮询、绑定冲突与异常。&quot;,
+      &quot;PasswordTests.java&quot;: &quot;验证邮箱绑定、验证码限制、改密、找回密码和旧会话失效。&quot;,
+      &quot;AvatarTests.java&quot;: &quot;验证头像裁剪、格式与大小限制、同班可见性、退班不可读以及换图和删号清理。&quot;,
+      &quot;ClassManagementTests.java&quot;: &quot;检查建班、编辑、移除成员、管理员保护和跨班权限。&quot;,
+      &quot;AdminTests.java&quot;: &quot;验证超级管理员权限、删除账号、角色变更、退班、解散及事务回滚。&quot;,
+      &quot;ApplicationWorkflowTests.java&quot;: &quot;验证申请、审批、加人、消息去重和失败回滚等完整流程。&quot;,
+      &quot;NoticeTests.java&quot;: &quot;验证公告发布、编辑、删除、重复阅读、回复、班级隔离、分页和提醒交接回滚。&quot;,
+      &quot;NoticeLoginTests.java&quot;: &quot;串起双账号注册登录、入班审批、公告发布、收件箱提醒、阅读、回复和移除后的权限。&quot;,
+      &quot;PushRetryTests.java&quot;: &quot;验证明确失败的消息会重试并在达到次数上限后停止。&quot;,
+      &quot;PushUnknownTests.java&quot;: &quot;验证投递结果未知时不会自动重发。&quot;,
+      &quot;MissingTablesTests.java&quot;: &quot;检查缺表时错误响应隐藏 SQL，健康接口仍可访问。&quot;,
+      &quot;ProductionProfileTests.java&quot;: &quot;检查生产环境使用真实登录身份并禁用演示能力。&quot;
+    }
+  ],
+  [
+    &quot;e2e&quot;,
+    &quot;浏览器端到端测试&quot;,
+    {
+      &quot;Fixture.java&quot;: &quot;启动隔离测试服务，模拟 GitHub、邮件收件箱和时间变化。&quot;,
+      &quot;run.py&quot;: &quot;用 Playwright 驱动 Chrome，验证用户、头像、公告与多种屏幕宽度，保存截图。&quot;
+    }
+  ],
+  [
+    &quot;deploy&quot;,
+    &quot;服务器部署模板&quot;,
+    {
+      &quot;class-management.service&quot;: &quot;systemd 服务模板，指定运行用户、配置文件、启动命令及失败重启策略。&quot;,
+      &quot;nginx-location.conf&quot;: &quot;Nginx 反向代理片段，将站点请求转发至本机 Spring Boot 服务。&quot;
+    }
+  ],
+  [
+    &quot;docs&quot;,
+    &quot;接口、联调、部署与团队资料&quot;,
+    {
+      &quot;api.md&quot;: &quot;汇总 HTTP 接口、参数、响应与权限约定。&quot;,
+      &quot;application.md&quot;: &quot;说明入班审核、消息投递、失败重试和联调步骤。&quot;,
+      &quot;auth.md&quot;: &quot;说明本地账号、GitHub 授权、邮箱与密码管理。&quot;,
+      &quot;notice-backend.md&quot;: &quot;说明公告模块的发布、编辑、删除、提醒交接、旧库外键升级与测试。&quot;,
+      &quot;deploy.md&quot;: &quot;说明服务器上的应用配置、启动、验收与回滚。&quot;,
+      &quot;test.md&quot;: &quot;按时间记录测试覆盖范围、运行结果和待验证事项。&quot;,
+      &quot;architecture.html&quot;: &quot;交互式展示项目三层架构、典型请求链路与文件目录。&quot;,
+      &quot;team/bao.md&quot;: &quot;鲍建华的公告模块分工和本机启动记录。&quot;,
+      &quot;team/hu.md&quot;: &quot;胡明昊的成员记录，目前只写了姓名。&quot;,
+      &quot;team/wei.md&quot;: &quot;魏建宇的入班审核、消息推送完成情况及页面入口。&quot;,
+      &quot;team/xu.md&quot;: &quot;徐浩航的账号、扫码登录与邮箱找回分工记录。&quot;
+    }
+  ]
 ]
 &lt;/script&gt;
 &lt;script&gt;
@@ -2488,6 +2603,14 @@ html&gt;body{padding:0;max-width:1000px;margin-inline:auto}&lt;/style&gt;
       [&#x27;class_application · class_member · push_log&#x27;,&#x27;申请状态、成员关系和通知任务在同一事务中写入。&#x27;,&#x27;c&#x27;],
       [&#x27;PushService.java → PushChannel.java&#x27;,&#x27;提交后调用模拟渠道或企业微信，记录发送结果。&#x27;,&#x27;b&#x27;]
     ],
+    &#x27;发布公告&#x27;: [
+      [&#x27;notice/index.html → notice/notice.js&#x27;,&#x27;本班管理员填写标题和正文，点击“确认发布”。&#x27;,&#x27;a&#x27;],
+      [&#x27;POST /api/notices&#x27;,&#x27;common/api.js 携带当前会话的 X-CSRF-TOKEN 令牌。&#x27;,&#x27;a&#x27;],
+      [&#x27;NoticeController.java&#x27;,&#x27;通过 ClassSession 读取操作人编号，校验请求格式与令牌。&#x27;,&#x27;b&#x27;],
+      [&#x27;NoticeService.java&#x27;,&#x27;核对本班管理员权限，在事务内保存公告、标记已读并调用 PushService。&#x27;,&#x27;b&#x27;],
+      [&#x27;NoticeMapper.java → PushService.java&#x27;,&#x27;写入公告与提醒交接时间，为当时在班成员创建 NOTICE 任务。&#x27;,&#x27;b&#x27;],
+      [&#x27;notice · notice_read · notice_event · push_log&#x27;,&#x27;公告、发布人已读、交接记录和推送任务同一事务提交。&#x27;,&#x27;c&#x27;]
+    ],
     &#x27;申请入班&#x27;: [
       [&#x27;application/join.js&#x27;,&#x27;学生输入邀请码，先预览目标班级。&#x27;,&#x27;a&#x27;],
       [&#x27;POST /api/applications&#x27;,&#x27;学生确认后提交申请。&#x27;,&#x27;a&#x27;],
@@ -2504,28 +2627,35 @@ html&gt;body{padding:0;max-width:1000px;margin-inline:auto}&lt;/style&gt;
       [&#x27;ManagementMapper.java&#x27;,&#x27;写入新班级和第一名管理员。&#x27;,&#x27;b&#x27;],
       [&#x27;class_info · class_member&#x27;,&#x27;班级与创建者的管理员身份一起提交。&#x27;,&#x27;c&#x27;]
     ],
+    &#x27;上传头像&#x27;: [
+      [&#x27;user/profile.html → user/account.js&#x27;,&#x27;选择图片并在浏览器居中裁剪为 256×256 PNG 预览。&#x27;,&#x27;a&#x27;],
+      [&#x27;POST /api/auth/avatar&#x27;,&#x27;common/api.js 以 multipart/form-data 携带 CSRF 令牌上传。&#x27;,&#x27;a&#x27;],
+      [&#x27;AuthController.java&#x27;,&#x27;核验真实登录身份和 CSRF 令牌，交给头像服务。&#x27;,&#x27;b&#x27;],
+      [&#x27;AvatarService.java&#x27;,&#x27;校验文件大小和格式并重新编码存盘，事务提交后清理旧头像。&#x27;,&#x27;b&#x27;],
+      [&#x27;user_account.avatar_url&#x27;,&#x27;写入 /api/avatars/{name}，读取时校验同班可见性。&#x27;,&#x27;c&#x27;]
+    ],
     &#x27;删除账号&#x27;: [
       [&#x27;class/admin.html → class/admin.js&#x27;,&#x27;在账号管理中输入目标登录账号，确认删除。&#x27;,&#x27;a&#x27;],
       [&#x27;DELETE /api/admin/users/{id}&#x27;,&#x27;请求携带完整登录账号和 CSRF 令牌。&#x27;,&#x27;a&#x27;],
       [&#x27;AdminController.java&#x27;,&#x27;核对真实登录身份、超级管理员权限与令牌。&#x27;,&#x27;b&#x27;],
       [&#x27;AdminService.java&#x27;,&#x27;禁止删除本人和唯一管理员，核对账号并安排班级接任者。&#x27;,&#x27;b&#x27;],
-      [&#x27;AdminMapper.java&#x27;,&#x27;移交创建者，清理权限、成员、申请、收件记录与绑定。&#x27;,&#x27;b&#x27;],
-      [&#x27;user_account&#x27;,&#x27;在同一事务内删除本地账号。下次访问 API 时原会话失效。&#x27;,&#x27;c&#x27;]
+      [&#x27;AdminMapper.java → AvatarService.java&#x27;,&#x27;移交创建者，清理权限、成员、申请、收件、绑定和本地头像文件。&#x27;,&#x27;b&#x27;],
+      [&#x27;user_account&#x27;,&#x27;在同一事务内删除本地账号（公告作者置空）。下次访问 API 时原会话失效。&#x27;,&#x27;c&#x27;]
     ],
     &#x27;密码登录&#x27;: [
       [&#x27;user/login.html → user/account.js&#x27;,&#x27;用户填写登录账号和密码。&#x27;,&#x27;a&#x27;],
       [&#x27;POST /api/auth/login&#x27;,&#x27;common/api.js 发送同源登录请求。&#x27;,&#x27;a&#x27;],
       [&#x27;AuthController.java&#x27;,&#x27;校验 CSRF 令牌，调用账号服务。&#x27;,&#x27;b&#x27;],
       [&#x27;AccountService.java&#x27;,&#x27;用 JdbcTemplate 按登录账号查找记录。&#x27;,&#x27;b&#x27;],
-      [&#x27;user_account&#x27;,&#x27;读取用户资料和密码哈希，由服务端用 BCrypt 核验。&#x27;,&#x27;c&#x27;],
+      [&#x27;user_account&#x27;,&#x27;读取用户资料、头像路径和密码哈希，由服务端用 BCrypt 核验。&#x27;,&#x27;c&#x27;],
       [&#x27;SessionService.java&#x27;,&#x27;验证通过后重建会话，记录用户编号和密码版本。&#x27;,&#x27;b&#x27;]
     ],
-    &#x27;查看消息&#x27;: [
-      [&#x27;message/messages.js&#x27;,&#x27;打开消息记录，选择个人消息或班级记录。&#x27;,&#x27;a&#x27;],
-      [&#x27;GET /api/messages/mine&#x27;,&#x27;个人收件箱按当前登录身份查询。&#x27;,&#x27;a&#x27;],
+    &#x27;查看收件箱&#x27;: [
+      [&#x27;message/messages.html → messages.js&#x27;,&#x27;打开我的收件箱，读取个人消息和管理员班级推送记录。&#x27;,&#x27;a&#x27;],
+      [&#x27;GET /api/messages/mine&#x27;,&#x27;按当前登录身份分页查询入班审核与公告提醒。&#x27;,&#x27;a&#x27;],
       [&#x27;MessageController.java&#x27;,&#x27;读取用户编号和分页参数。&#x27;,&#x27;b&#x27;],
-      [&#x27;PushService.java&#x27;,&#x27;个人只看自己的收件记录，班级查询另需管理员权限。&#x27;,&#x27;b&#x27;],
-      [&#x27;PushMapper.java&#x27;,&#x27;执行分页查询，读取消息内容和状态。&#x27;,&#x27;b&#x27;],
+      [&#x27;PushService.java&#x27;,&#x27;个人只看自己的收件记录，班级推送查询另需管理员权限。&#x27;,&#x27;b&#x27;],
+      [&#x27;PushMapper.java&#x27;,&#x27;执行分页查询，读取消息内容、投递状态和回执。&#x27;,&#x27;b&#x27;],
       [&#x27;push_log&#x27;,&#x27;展示已记录的任务和回执，查看记录不会重新推送。&#x27;,&#x27;c&#x27;]
     ]
   };
@@ -2536,10 +2666,12 @@ html&gt;body{padding:0;max-width:1000px;margin-inline:auto}&lt;/style&gt;
   const childLabels = {
     controller:&#x27;HTTP 接口与错误处理&#x27;,service:&#x27;业务规则与事务&#x27;,mapper:&#x27;数据库读写&#x27;,
     entity:&#x27;输入与返回的数据结构&#x27;,config:&#x27;定时任务配置&#x27;,channel:&#x27;投递渠道和发送结果&#x27;,
-    local:&#x27;本地演示数据&#x27;,team:&#x27;团队分工与进度&#x27;
+    local:&#x27;本地演示数据&#x27;,upgrade:&#x27;旧库结构升级&#x27;,team:&#x27;团队分工与进度&#x27;
   };
   const localRows = {
     &#x27;.env&#x27;:&#x27;本机运行配置，包含私有凭据和超级管理员编号，不随 Git 提交。&#x27;,
+    &#x27;AGENTS.md&#x27;:&#x27;本地 AI 协作与项目约定说明，未纳入 Git 版本库。&#x27;,
+    &#x27;uploads/&#x27;:&#x27;运行时在本地磁盘保存的用户头像 PNG 文件（如 uploads/avatars/）。&#x27;,
     &#x27;.idea/&#x27;:&#x27;IntelliJ IDEA 的项目设置和工作区状态。&#x27;,
     &#x27;target/&#x27;:&#x27;Maven 编译输出、测试报告和打包后的 JAR，可重新构建。&#x27;,
     &#x27;.local/&#x27;:&#x27;本地辅助资料和浏览器测试截图。&#x27;,
@@ -2616,7 +2748,7 @@ html&gt;body{padding:0;max-width:1000px;margin-inline:auto}&lt;/style&gt;
     const usage = entry.at(-2);
     const files = entry.at(-1);
     const isWeb = folder===&#x27;static&#x27;||folder.startsWith(&#x27;static/&#x27;);
-    const isPackage = [&#x27;application&#x27;,&#x27;classmanage&#x27;,&#x27;user&#x27;,&#x27;common&#x27;,&#x27;message&#x27;].includes(folder);
+    const isPackage = [&#x27;application&#x27;,&#x27;classmanage&#x27;,&#x27;notice&#x27;,&#x27;user&#x27;,&#x27;common&#x27;,&#x27;message&#x27;].includes(folder);
     const base = isWeb ? resources+&#x27;/&#x27;+folder : isPackage ? java+&#x27;/&#x27;+folder : folder || &#x27;root&#x27;;
     const parent = branches.get(base.slice(0,base.lastIndexOf(&#x27;/&#x27;)));
     const tone = base.startsWith(resources)?&#x27;a&#x27;:base.startsWith(java)?&#x27;b&#x27;:folder===&#x27;database&#x27;?&#x27;c&#x27;:&#x27;ink&#x27;;
@@ -2634,7 +2766,7 @@ html&gt;body{padding:0;max-width:1000px;margin-inline:auto}&lt;/style&gt;
     }
   }
   select(&#x27;total&#x27;).textContent=&#x27;Git 跟踪的 &#x27;+count+&#x27; 个文件&#x27;;
-  const local = addFolder(&#x27;local-only&#x27;,null,&#x27;本机目录&#x27;,&#x27;配置、IDE、编译输出与 Git 元数据&#x27;,&#x27;ink&#x27;);
+  const local = addFolder(&#x27;local-only&#x27;,null,&#x27;本机目录&#x27;,&#x27;配置、头像存储、IDE、编译输出与 Git 元数据&#x27;,&#x27;ink&#x27;);
   for(const [key,label] of Object.entries(localRows)) addFile(local,key,label);
   local.tally.textContent=&#x27;&#x27;;
   function restore(state) {
